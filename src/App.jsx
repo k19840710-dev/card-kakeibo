@@ -26,14 +26,9 @@ import {
   Smartphone,
   Tv,
   Repeat,
-  Eye,
-  EyeOff,
-  User,
   Download,
   Upload,
   Pencil,
-  Copy,
-  Check,
   Cloud,
   LogOut,
   Loader2,
@@ -88,6 +83,30 @@ function loadList(key, fallback) {
     console.error('保存データの読み込みに失敗しました', e);
     return fallback;
   }
+}
+
+// カード番号は下4桁だけを保持する仕様。過去のバージョンで保存された
+// フル桁・有効期限・CVV・名義がデータに残っていても、読み込み時にここで
+// 落として last4 だけを保持する（last4 が無い場合は番号の末尾4桁から補完）。
+const CARD_SENSITIVE_FIELDS = ['number', 'holderName', 'expiry', 'cvv'];
+
+function sanitizeCard(card) {
+  if (!card || typeof card !== 'object') return card;
+  const digits = String(card.number || '').replace(/\D/g, '');
+  const last4 = /^\d{4}$/.test(String(card.last4 || ''))
+    ? String(card.last4)
+    : digits
+      ? digits.slice(-4)
+      : card.last4 || '0000';
+  const { number, holderName, expiry, cvv, ...rest } = card;
+  return { ...rest, last4 };
+}
+
+// 保存済みカードに敏感フィールドのキーが残っているかどうか
+// （書き戻し移行が必要かの判定用）
+function cardHasSensitiveFields(card) {
+  if (!card || typeof card !== 'object') return false;
+  return CARD_SENSITIVE_FIELDS.some((f) => Object.prototype.hasOwnProperty.call(card, f));
 }
 
 // カードのデザインスタイル定義
@@ -247,10 +266,6 @@ const DEFAULT_CARDS = [
     name: 'メインゴールドカード',
     brand: 'VISA',
     last4: '4821',
-    number: '4532 0151 1283 4821',
-    holderName: 'TARO YAMADA',
-    expiry: '08/29',
-    cvv: '412',
     theme: 'purple',
     limit: 300000,
     billingDay: '15',
@@ -263,10 +278,6 @@ const DEFAULT_CARDS = [
     name: '楽天カード',
     brand: 'Mastercard',
     last4: '9102',
-    number: '5412 7534 8890 9102',
-    holderName: 'TARO YAMADA',
-    expiry: '11/28',
-    cvv: '256',
     theme: 'sunset',
     limit: 200000,
     billingDay: '末日',
@@ -279,10 +290,6 @@ const DEFAULT_CARDS = [
     name: '交通系JCBカード',
     brand: 'JCB',
     last4: '3310',
-    number: '3528 1147 9902 3310',
-    holderName: 'TARO YAMADA',
-    expiry: '03/27',
-    cvv: '789',
     theme: 'blue',
     limit: 100000,
     billingDay: '末日',
@@ -494,16 +501,9 @@ function buildMonthlySeries(txs) {
   }));
 }
 
-function formatCardNumber(number) {
-  const digits = (number || '').replace(/\D/g, '');
-  if (!digits) return '未登録';
-  return digits.replace(/(.{4})(?=.)/g, '$1 ');
-}
-
-function maskCardNumber(number, last4) {
-  const digits = (number || '').replace(/\D/g, '');
-  const tail = digits ? digits.slice(-4) : (last4 || '0000');
-  return `•••• •••• •••• ${tail}`;
+// カード番号は下4桁のみを保持する仕様のため、表示も下4桁だけを出す
+function maskCardNumber(last4) {
+  return `•••• •••• •••• ${last4 || '0000'}`;
 }
 
 // マイナス金額（Gmail取込が返金/返品と判定した明細）は「−¥1,234」のように表示する。
@@ -715,24 +715,24 @@ function parseTransactionsFromRows(rawLines) {
 // ハンドラだけを差し替え、見た目（幅・余白・背景・矢印位置）は常に同じにする。
 function PeriodNavigator({ label, onPrev, onNext, prevTitle, nextTitle }) {
   return (
-    <div className="bg-slate-800/50 border-b border-slate-800/80 px-4 py-2.5">
+    <div className="bg-white border-b border-slate-200 px-4 py-2.5">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <button
           onClick={onPrev}
-          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+          className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
           title={prevTitle}
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
 
         <div className="flex items-center space-x-2">
-          <Calendar className="w-5 h-5 text-indigo-400" />
-          <span className="text-lg font-bold tracking-wide text-white">{label}</span>
+          <Calendar className="w-5 h-5 text-indigo-600" />
+          <span className="text-lg font-bold tracking-wide text-slate-900">{label}</span>
         </div>
 
         <button
           onClick={onNext}
-          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+          className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
           title={nextTitle}
         >
           <ChevronRight className="w-5 h-5" />
@@ -766,7 +766,7 @@ export default function App() {
   const [pendingLinkChoice, setPendingLinkChoice] = useState({});
 
   // クレジットカードデータ（保存データがあればそれを、無ければサンプルを初期値に）
-  const [cards, setCards] = useState(() => loadList(STORAGE_KEYS.cards, DEFAULT_CARDS));
+  const [cards, setCards] = useState(() => loadList(STORAGE_KEYS.cards, DEFAULT_CARDS).map(sanitizeCard));
 
   // 利用明細データ
   const [transactions, setTransactions] = useState(() => loadList(STORAGE_KEYS.transactions, DEFAULT_TRANSACTIONS));
@@ -804,7 +804,7 @@ export default function App() {
 
         const localCardsRaw = localStorage.getItem(STORAGE_KEYS.cards);
         const localTxRaw = localStorage.getItem(STORAGE_KEYS.transactions);
-        const seedCards = localCardsRaw ? JSON.parse(localCardsRaw) : DEFAULT_CARDS;
+        const seedCards = (localCardsRaw ? JSON.parse(localCardsRaw) : DEFAULT_CARDS).map(sanitizeCard);
         const seedTx = localTxRaw ? JSON.parse(localTxRaw) : DEFAULT_TRANSACTIONS;
 
         const batch = writeBatch(db);
@@ -823,7 +823,20 @@ export default function App() {
 
     const unsubCards = onSnapshot(
       getCardsColRef(authUser.uid),
-      (snap) => setCards(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (snap) => {
+        const loaded = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setCards(loaded.map(sanitizeCard));
+        // 旧バージョンで保存されたカードにフル桁・有効期限・CVV・名義が残って
+        // いたら、サニタイズ済みの内容で書き戻して保存データからも消す。
+        // 書き戻し後はそれらのフィールドが無くなるため、この処理は繰り返されない。
+        loaded.forEach((card) => {
+          if (!cardHasSensitiveFields(card)) return;
+          const { id, ...rest } = sanitizeCard(card);
+          setDoc(cardDocRef(authUser.uid, id), rest).catch((err) =>
+            console.error('カード情報の下4桁のみへの移行に失敗しました', err)
+          );
+        });
+      },
       (err) => console.error('カードの同期に失敗しました', err)
     );
     const unsubTx = onSnapshot(
@@ -1081,14 +1094,11 @@ export default function App() {
     memo: '',
   });
 
-  // 新規カードフォームのステート
+  // 新規カードフォームのステート（カード番号は下4桁のみ入力・保持する）
   const [newCard, setNewCard] = useState({
     name: '',
     brand: 'VISA',
-    number: '',
-    holderName: '',
-    expiry: '',
-    cvv: '',
+    last4: '',
     theme: 'purple',
     limit: 200000,
     billingDay: '末日',
@@ -1114,18 +1124,7 @@ export default function App() {
     type: 'debit_card',
   });
 
-  // カード番号・有効期限・セキュリティコードを表示中のカードID
-  const [revealedCards, setRevealedCards] = useState(() => new Set());
-  const toggleCardReveal = (cardId) => {
-    setRevealedCards((prev) => {
-      const next = new Set(prev);
-      if (next.has(cardId)) next.delete(cardId);
-      else next.add(cardId);
-      return next;
-    });
-  };
-
-  // カード一覧で「詳細（カード番号・口座・年間累計など）」を展開表示中のカードID。
+  // カード一覧で「詳細（引落口座・年間累計など）」を展開表示中のカードID。
   // 登録枚数が増えても一覧が縦に伸びすぎないよう、デフォルトは折りたたみ。
   const [expandedCards, setExpandedCards] = useState(() => new Set());
   const toggleCardExpanded = (cardId) => {
@@ -1135,20 +1134,6 @@ export default function App() {
       else next.add(cardId);
       return next;
     });
-  };
-
-  // カード番号・有効期限・セキュリティコードのコピーボタン用
-  const [copiedField, setCopiedField] = useState(null);
-  const handleCopyToClipboard = async (text, key) => {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedField(key);
-      setTimeout(() => setCopiedField((prev) => (prev === key ? null : prev)), 1500);
-    } catch (err) {
-      console.error(err);
-      alert('コピーに失敗しました。');
-    }
   };
 
   // --- 月の切り替え処理 ---
@@ -1669,10 +1654,7 @@ export default function App() {
     setNewCard({
       name: '',
       brand: 'VISA',
-      number: '',
-      holderName: '',
-      expiry: '',
-      cvv: '',
+      last4: '',
       theme: 'purple',
       limit: 200000,
       billingDay: '末日',
@@ -1758,10 +1740,7 @@ export default function App() {
     setNewCard({
       name: card.name || '',
       brand: card.brand || 'VISA',
-      number: (card.number || '').replace(/\D/g, ''),
-      holderName: card.holderName || '',
-      expiry: card.expiry || '',
-      cvv: card.cvv || '',
+      last4: card.last4 || '',
       theme: card.theme || 'purple',
       limit: card.limit || 0,
       billingDay: card.billingDay || '末日',
@@ -1791,40 +1770,6 @@ export default function App() {
     });
     setEditingRecurringId(template.id);
     setIsRecurringModalOpen(true);
-  };
-
-  // カード番号入力：常に数字だけをstateに保持し、表示だけ4桁区切りにする。
-  // オートフォーマットの区切り文字（スペース）をまたぐバックスペースでも、
-  // 見た目上1文字ずつ消えるよう桁数の変化を見て調整する。
-  const handleCardNumberChange = (e) => {
-    const input = e.target.value;
-    const prevFormatted = newCard.number.replace(/(.{4})(?=.)/g, '$1 ');
-    let digits = input.replace(/\D/g, '').slice(0, 16);
-    if (input.length < prevFormatted.length && digits.length === newCard.number.length) {
-      digits = digits.slice(0, -1);
-    }
-    setNewCard({ ...newCard, number: digits });
-  };
-
-  // 有効期限入力：2桁入力された時点で自動で「/」を付け、月は01〜12にクランプする。
-  // バックスペースの扱いはカード番号と同じ考え方（区切り文字をまたいでも1文字ずつ消える）。
-  const handleExpiryChange = (e) => {
-    const input = e.target.value;
-    const prevFormatted = newCard.expiry;
-    let digits = input.replace(/\D/g, '').slice(0, 4);
-    if (digits.length >= 2) {
-      let mm = digits.slice(0, 2);
-      const mmNum = parseInt(mm, 10);
-      if (mmNum === 0) mm = '01';
-      else if (mmNum > 12) mm = '12';
-      digits = mm + digits.slice(2);
-    }
-    const prevDigits = prevFormatted.replace(/\D/g, '');
-    if (input.length < prevFormatted.length && digits.length === prevDigits.length) {
-      digits = digits.slice(0, -1);
-    }
-    const formatted = digits.length >= 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-    setNewCard({ ...newCard, expiry: formatted });
   };
 
   const handleSaveTransaction = async (e) => {
@@ -1891,22 +1836,29 @@ export default function App() {
     e.preventDefault();
     if (!newCard.name || !authUser) return;
 
-    const digits = newCard.number.replace(/\D/g, '');
+    const formLast4 = (newCard.last4 || '').replace(/\D/g, '').slice(-4);
     const pendingItem = resolvingPendingId ? pendingImports.find((p) => p.id === resolvingPendingId) : null;
 
     try {
       if (editingCardId) {
         const existing = cards.find((c) => c.id === editingCardId);
-        const updated = { ...existing, ...newCard, limit: Number(newCard.limit) || 0, last4: digits ? digits.slice(-4) : existing?.last4 };
+        // sanitizeCardを通すことで、万一フォームや既存データに番号系フィールドが
+        // 混ざっていても保存データには残らないようにする
+        const updated = sanitizeCard({
+          ...existing,
+          ...newCard,
+          limit: Number(newCard.limit) || 0,
+          last4: formLast4 || existing?.last4 || '0000',
+        });
         delete updated.id;
         await setDoc(cardDocRef(authUser.uid, editingCardId), updated);
       } else {
         const id = `card-${Date.now()}`;
-        const createdCard = {
+        const createdCard = sanitizeCard({
           ...newCard,
           limit: Number(newCard.limit) || 0,
-          last4: digits ? digits.slice(-4) : '0000',
-        };
+          last4: formLast4 || '0000',
+        });
         await setDoc(cardDocRef(authUser.uid, id), createdCard);
 
         // 確認待ちの利用通知から「このカードを追加する」で来た場合は、新しく
@@ -1979,7 +1931,7 @@ export default function App() {
     setNewCard((prev) => ({
       ...prev,
       name: item.issuerNameGuess || item.merchant || '新しいカード',
-      number: item.last4Guess || '',
+      last4: item.last4Guess || '',
     }));
     setEditingCardId(null);
     setResolvingPendingId(item.id);
@@ -2107,7 +2059,7 @@ export default function App() {
   const [ocrRawText, setOcrRawText] = useState(null); // 自動検出できなかった時、読み取れた生テキストを見せる
 
   const handleExport = async () => {
-    const data = { exportedAt: new Date().toISOString(), cards, transactions };
+    const data = { exportedAt: new Date().toISOString(), cards: cards.map(sanitizeCard), transactions };
     const json = JSON.stringify(data, null, 2);
     const filename = `cardmanager-backup-${new Date().toISOString().slice(0, 10)}.json`;
 
@@ -2152,11 +2104,10 @@ export default function App() {
         id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         name: nameOrId,
         brand: extra.brand || 'VISA',
-        last4: extra.last4 || (extra.number || '').replace(/\D/g, '').slice(-4) || '0000',
-        number: extra.number || '',
-        holderName: extra.holderName || '',
-        expiry: extra.expiry || '',
-        cvv: extra.cvv || '',
+        // 旧バックアップにフル桁が含まれていても、下4桁だけを取り出して保持する
+        last4: /^\d{4}$/.test(String(extra.last4 || ''))
+          ? String(extra.last4)
+          : String(extra.number || '').replace(/\D/g, '').slice(-4) || '0000',
         theme: extra.theme && CARD_THEMES[extra.theme] ? extra.theme : 'purple',
         limit: Number(extra.limit) || 0,
         billingDay: extra.billingDay || '末日',
@@ -2323,8 +2274,8 @@ export default function App() {
   // --- 認証確認中: ローディング表示 ---
   if (authUser === undefined) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
       </div>
     );
   }
@@ -2332,33 +2283,33 @@ export default function App() {
   // --- 未ログイン: この端末に保存済みセッションが無い ---
   if (authUser === null) {
     return (
-      <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-4">
-        <div className="max-w-sm w-full bg-slate-800 border border-slate-700 rounded-3xl shadow-2xl p-6 space-y-5">
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4">
+        <div className="max-w-sm w-full bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-5">
           <div className="text-center space-y-1">
             <div className="inline-flex p-2.5 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-xl shadow-lg shadow-indigo-500/20">
               <CreditCard className="w-6 h-6 text-white" />
             </div>
-            <h1 className="font-bold text-base text-white mt-2">CardManager Pro</h1>
-            <p className="text-xs text-slate-400">この端末には保存されたセッションがありません</p>
+            <h1 className="font-bold text-base text-slate-900 mt-2">CardManager Pro</h1>
+            <p className="text-xs text-slate-500">この端末には保存されたセッションがありません</p>
           </div>
 
           <form onSubmit={handleGateLogin} className="space-y-3">
-            <h2 className="text-xs font-bold text-slate-400">他の端末で設定済みのメールアドレスがあればログイン</h2>
+            <h2 className="text-xs font-bold text-slate-500">他の端末で設定済みのメールアドレスがあればログイン</h2>
             <input
               type="email"
               placeholder="メールアドレス"
               value={gateEmail}
               onChange={(e) => setGateEmail(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
             />
             <input
               type="password"
               placeholder="パスワード"
               value={gatePassword}
               onChange={(e) => setGatePassword(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
             />
-            {gateError && <p className="text-xs text-red-400">{gateError}</p>}
+            {gateError && <p className="text-xs text-red-600">{gateError}</p>}
             <button
               type="submit"
               disabled={gateBusy}
@@ -2369,15 +2320,15 @@ export default function App() {
           </form>
 
           <div className="relative py-1 text-center">
-            <span className="text-[10px] text-slate-500 bg-slate-800 px-2 relative z-10">または</span>
-            <div className="absolute left-0 right-0 top-1/2 border-t border-slate-700" />
+            <span className="text-[10px] text-slate-400 bg-white px-2 relative z-10">または</span>
+            <div className="absolute left-0 right-0 top-1/2 border-t border-slate-200" />
           </div>
 
           <button
             type="button"
             onClick={handleGateStartFresh}
             disabled={gateBusy}
-            className="w-full border border-slate-700 hover:bg-slate-700/50 disabled:opacity-60 text-slate-200 font-bold py-2.5 rounded-xl text-sm transition-colors"
+            className="w-full border border-slate-200 hover:bg-slate-100 disabled:opacity-60 text-slate-800 font-bold py-2.5 rounded-xl text-sm transition-colors"
           >
             この端末で新しく始める
           </button>
@@ -2387,20 +2338,20 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
       {/* 1. トップヘッダー */}
-      <header className="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-4 py-3 sm:px-8 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 py-3 sm:px-8 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-xl shadow-lg shadow-indigo-500/20">
               <CreditCard className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="font-bold text-lg sm:text-xl tracking-tight text-white flex items-center gap-2">
-                CardManager <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 font-medium">Pro</span>
+              <h1 className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 flex items-center gap-2">
+                CardManager <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600 font-medium">Pro</span>
               </h1>
-              <p className="text-xs text-slate-400 hidden sm:block">クレジットカード利用額・月別管理</p>
+              <p className="text-xs text-slate-500 hidden sm:block">クレジットカード利用額・月別管理</p>
             </div>
           </div>
 
@@ -2410,7 +2361,7 @@ export default function App() {
             {pendingImports.length > 0 && (
               <button
                 onClick={() => setIsPendingReviewOpen(true)}
-                className="relative p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                className="relative p-2 rounded-xl bg-white hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
                 title={`確認待ち ${pendingImports.length}件`}
               >
                 <Inbox className="w-4 h-4" />
@@ -2432,7 +2383,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setIsAccountModalOpen(true)}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-white hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
               title={authUser.isAnonymous ? 'この端末専用（未ログイン）' : `ログイン中: ${authUser.email}`}
             >
               <Cloud className="w-4 h-4" />
@@ -2466,11 +2417,11 @@ export default function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-24 sm:pb-6 space-y-5">
 
         {/* ナビゲーションタブ（sm以上でのみ表示。モバイルは下部固定タブバーに切り替え） */}
-        <div className="hidden sm:flex gap-0 bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700/50">
+        <div className="hidden sm:flex gap-0 bg-white p-1.5 rounded-2xl border border-slate-200">
           <button
             onClick={() => setActiveTab('dashboard')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'dashboard' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'dashboard' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <PieChart className="w-4 h-4 shrink-0" />
@@ -2479,7 +2430,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('transactions')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'transactions' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'transactions' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <List className="w-4 h-4 shrink-0" />
@@ -2488,7 +2439,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('calendar')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'calendar' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'calendar' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <Calendar className="w-4 h-4 shrink-0" />
@@ -2497,7 +2448,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('analysis')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'analysis' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'analysis' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <BarChart3 className="w-4 h-4 shrink-0" />
@@ -2506,7 +2457,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('cards')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'cards' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'cards' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <Wallet className="w-4 h-4 shrink-0" />
@@ -2519,16 +2470,16 @@ export default function App() {
           <div className="space-y-4 animate-fadeIn">
 
             {/* ① 今月の支出（最重要。先月比を添えて最も大きく表示） */}
-            <div className="bg-gradient-to-br from-indigo-600/25 to-purple-600/10 border border-indigo-500/30 rounded-2xl p-4 shadow-xl">
-              <h2 className="text-base font-bold text-white flex items-center gap-2 mb-2">
-                <Wallet className="w-4 h-4 text-indigo-300" />
+            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-2xl p-4 shadow-sm">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-2">
+                <Wallet className="w-4 h-4 text-indigo-500" />
                 今月の支出
               </h2>
-              <div className="text-4xl sm:text-5xl font-extrabold text-white">
+              <div className="text-4xl sm:text-5xl font-extrabold text-slate-900">
                 ¥{totalMonthlyAmount.toLocaleString()}
               </div>
               {monthOverMonth ? (
-                <p className={`mt-3 text-sm font-semibold ${monthOverMonth.diff > 0 ? 'text-rose-400' : monthOverMonth.diff < 0 ? 'text-emerald-400' : 'text-slate-400'}`}>
+                <p className={`mt-3 text-sm font-semibold ${monthOverMonth.diff > 0 ? 'text-rose-600' : monthOverMonth.diff < 0 ? 'text-emerald-600' : 'text-slate-500'}`}>
                   {monthOverMonth.diff > 0 ? '▲' : monthOverMonth.diff < 0 ? '▼' : '―'}
                   {' '}
                   {monthOverMonth.diff >= 0 ? '+' : '−'}¥{Math.abs(monthOverMonth.diff).toLocaleString()}
@@ -2536,38 +2487,38 @@ export default function App() {
                   （{monthOverMonth.diff >= 0 ? '+' : '−'}{Math.abs(monthOverMonth.pct).toFixed(1)}%） 先月比
                 </p>
               ) : (
-                <p className="mt-3 text-sm text-slate-400">先月のデータがありません</p>
+                <p className="mt-3 text-sm text-slate-500">先月のデータがありません</p>
               )}
             </div>
 
             {/* ② 支払予定（クレジットカードの直近の支払いをカレンダー形式で表示） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-indigo-400" />
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-indigo-600" />
                   支払予定（クレジットカード）
                 </h2>
                 {upcomingPaymentDays.length > 3 && (
                   <button
                     onClick={() => setActiveTab('cards')}
-                    className="text-xs text-indigo-400 hover:text-indigo-300 font-medium shrink-0"
+                    className="text-xs text-indigo-600 hover:text-indigo-500 font-medium shrink-0"
                   >
                     すべて見る
                   </button>
                 )}
               </div>
               {upcomingPaymentDays.length === 0 ? (
-                <p className="text-sm text-slate-500">予定なし（カードに締め日・支払日を設定してください）</p>
+                <p className="text-sm text-slate-400">予定なし（カードに締め日・支払日を設定してください）</p>
               ) : (
                 <div className="space-y-4">
                   {upcomingPaymentDays.slice(0, 3).map(({ key, paymentDate, daysUntil, items }) => (
                     <div key={key} className="flex gap-4">
                       <div className="w-12 shrink-0 text-center">
                         <div className="flex items-baseline justify-center gap-0.5">
-                          <span className="text-[10px] text-slate-500">{paymentDate.getMonth() + 1}/</span>
-                          <span className="text-lg font-bold text-white">{paymentDate.getDate()}</span>
+                          <span className="text-[10px] text-slate-400">{paymentDate.getMonth() + 1}/</span>
+                          <span className="text-lg font-bold text-slate-900">{paymentDate.getDate()}</span>
                         </div>
-                        <div className="text-[10px] text-slate-500">
+                        <div className="text-[10px] text-slate-400">
                           {daysUntil === 0 ? '今日' : `あと${daysUntil}日`}
                         </div>
                       </div>
@@ -2575,10 +2526,10 @@ export default function App() {
                         {items.map(({ card, amount }) => (
                           <div
                             key={card.id}
-                            className="flex items-center justify-between gap-3 bg-slate-900/50 rounded-xl px-3 py-2 min-w-0"
+                            className="flex items-center justify-between gap-3 bg-slate-100 rounded-xl px-3 py-2 min-w-0"
                           >
-                            <span className="text-sm text-slate-200 truncate">{card.name}</span>
-                            <span className="text-sm font-bold text-white shrink-0">¥{amount.toLocaleString()}</span>
+                            <span className="text-sm text-slate-800 truncate">{card.name}</span>
+                            <span className="text-sm font-bold text-slate-900 shrink-0">¥{amount.toLocaleString()}</span>
                           </div>
                         ))}
                       </div>
@@ -2589,18 +2540,18 @@ export default function App() {
             </div>
 
             {/* ③ 月別支出推移（全体/支払い方法別/カテゴリ別） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-indigo-400" />
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-indigo-600" />
                   月別支出推移
                 </h2>
                 <div className="flex items-center gap-2 flex-wrap w-full">
-                  <div className="flex w-full bg-slate-900/70 p-1 rounded-lg border border-slate-700/60">
+                  <div className="flex w-full bg-slate-100 p-1 rounded-lg border border-slate-200">
                     <button
                       onClick={() => setTrendMode('total')}
                       className={`flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                        trendMode === 'total' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                        trendMode === 'total' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
                       全体
@@ -2608,7 +2559,7 @@ export default function App() {
                     <button
                       onClick={() => setTrendMode('paymentMethod')}
                       className={`flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                        trendMode === 'paymentMethod' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                        trendMode === 'paymentMethod' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
                       支払い方法別
@@ -2616,7 +2567,7 @@ export default function App() {
                     <button
                       onClick={() => setTrendMode('category')}
                       className={`flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                        trendMode === 'category' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                        trendMode === 'category' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
                       カテゴリ別
@@ -2626,7 +2577,7 @@ export default function App() {
                     <select
                       value={trendPaymentMethodId || paymentMethods[0]?.id || ''}
                       onChange={(e) => setTrendPaymentMethodId(e.target.value)}
-                      className="bg-slate-900 border border-slate-700 rounded-lg text-xs px-2.5 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-lg text-xs px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                     >
                       {paymentMethods.map((m) => (
                         <option key={m.id} value={m.id}>{m.name}</option>
@@ -2637,7 +2588,7 @@ export default function App() {
                     <select
                       value={trendCategoryId || CATEGORIES[0]?.id || ''}
                       onChange={(e) => setTrendCategoryId(e.target.value)}
-                      className="bg-slate-900 border border-slate-700 rounded-lg text-xs px-2.5 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-lg text-xs px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c.id} value={c.id}>{c.name}</option>
@@ -2650,17 +2601,17 @@ export default function App() {
             </div>
 
             {/* ④ カテゴリ別支出（リスト/円グラフ切替） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-indigo-400" />
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Tag className="w-4 h-4 text-indigo-600" />
                   カテゴリ別支出
                 </h2>
-                <div className="flex bg-slate-900/70 p-1 rounded-lg border border-slate-700/60">
+                <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
                   <button
                     onClick={() => setCategoryViewMode('list')}
                     className={`w-20 text-center whitespace-nowrap py-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
-                      categoryViewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                      categoryViewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
                     リスト
@@ -2668,7 +2619,7 @@ export default function App() {
                   <button
                     onClick={() => setCategoryViewMode('donut')}
                     className={`w-20 text-center whitespace-nowrap py-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
-                      categoryViewMode === 'donut' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                      categoryViewMode === 'donut' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
                     円グラフ
@@ -2677,7 +2628,7 @@ export default function App() {
               </div>
 
               {totalMonthlyAmount === 0 ? (
-                <p className="text-slate-400 text-sm text-center py-6">この月の利用明細はありません。</p>
+                <p className="text-slate-500 text-sm text-center py-6">この月の利用明細はありません。</p>
               ) : categoryViewMode === 'donut' ? (
                 <DonutChart
                   slices={categoryStats.map((cat) => ({ id: cat.id, label: cat.name, value: cat.amount, colorName: categoryColorName(cat) }))}
@@ -2692,17 +2643,17 @@ export default function App() {
                       <div key={cat.id} className="space-y-1">
                         <div className="flex items-center justify-between text-sm">
                           <div className="flex items-center space-x-2">
-                            <div className={`p-1.5 rounded-lg bg-slate-700 ${cat.color.split(' ')[1]}`}>
+                            <div className={`p-1.5 rounded-lg bg-slate-200 ${cat.color.split(' ')[1]}`}>
                               <IconComponent className="w-4 h-4" />
                             </div>
-                            <span className="font-medium text-slate-200">{cat.name}</span>
+                            <span className="font-medium text-slate-800">{cat.name}</span>
                           </div>
                           <div className="text-right">
-                            <span className="font-bold text-white">¥{cat.amount.toLocaleString()}</span>
-                            <span className="text-xs text-slate-400 ml-2">({cat.percentage}%)</span>
+                            <span className="font-bold text-slate-900">¥{cat.amount.toLocaleString()}</span>
+                            <span className="text-xs text-slate-500 ml-2">({cat.percentage}%)</span>
                           </div>
                         </div>
-                        <div className="w-full bg-slate-700/50 rounded-full h-2 overflow-hidden">
+                        <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${cat.color.split(' ')[0]}`}
                             style={{ width: `${cat.percentage}%` }}
@@ -2716,25 +2667,25 @@ export default function App() {
             </div>
 
             {/* ⑤ 支払い方法別 */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
-              <h2 className="text-base font-bold text-white mb-3 flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-indigo-400" />
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <h2 className="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-indigo-600" />
                 支払い方法別
               </h2>
               {paymentMethodMonthlyStats.length === 0 ? (
-                <p className="text-slate-400 text-sm text-center py-6">この月の支出はありません。</p>
+                <p className="text-slate-500 text-sm text-center py-6">この月の支出はありません。</p>
               ) : (
                 <div className="space-y-3">
                   {paymentMethodMonthlyStats.map((pm) => (
                     <div key={pm.id} className="space-y-1">
                       <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-200">{pm.name}</span>
+                        <span className="font-medium text-slate-800">{pm.name}</span>
                         <div className="text-right">
-                          <span className="font-bold text-white">¥{pm.amount.toLocaleString()}</span>
-                          <span className="text-xs text-slate-400 ml-2">({pm.percentage}%)</span>
+                          <span className="font-bold text-slate-900">¥{pm.amount.toLocaleString()}</span>
+                          <span className="text-xs text-slate-500 ml-2">({pm.percentage}%)</span>
                         </div>
                       </div>
-                      <div className="w-full bg-slate-700/50 rounded-full h-2 overflow-hidden">
+                      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-indigo-500 transition-all duration-500"
                           style={{ width: `${pm.percentage}%` }}
@@ -2747,35 +2698,35 @@ export default function App() {
             </div>
 
             {/* ⑥ カード利用状況（簡易表示。詳細はカードタブへ） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-indigo-400" />
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-indigo-600" />
                   カード利用状況
                 </h2>
                 <button
                   onClick={() => setActiveTab('cards')}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-0.5"
+                  className="text-xs text-indigo-600 hover:text-indigo-500 font-medium flex items-center gap-0.5"
                 >
                   カード管理を見る <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {cardMonthlyStats.length === 0 ? (
-                <p className="text-slate-400 text-sm text-center py-4">クレジットカードが登録されていません</p>
+                <p className="text-slate-500 text-sm text-center py-4">クレジットカードが登録されていません</p>
               ) : (
-                <div className="divide-y divide-slate-700/50">
+                <div className="divide-y divide-slate-200">
                   {cardMonthlyStats.map((card) => (
                     <div key={card.id} className="py-2.5 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <span className="text-sm text-slate-300 truncate block">{card.name}</span>
+                        <span className="text-sm text-slate-600 truncate block">{card.name}</span>
                         {card.cycleEnd && (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-slate-700/60 text-slate-400 text-[10px] font-medium">
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-medium">
                             {Number(card.cycleEnd.slice(5, 7))}/{Number(card.cycleEnd.slice(8, 10))}締め
                           </span>
                         )}
                       </div>
-                      <span className="text-sm font-bold text-white shrink-0">¥{card.spent.toLocaleString()}</span>
+                      <span className="text-sm font-bold text-slate-900 shrink-0">¥{card.spent.toLocaleString()}</span>
                     </div>
                   ))}
                 </div>
@@ -2790,16 +2741,16 @@ export default function App() {
           <div className="space-y-4 animate-fadeIn">
 
             {/* 検索・フィルターバー（フィルター項目はアコーディオンに畳んでおく） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 space-y-3">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="店舗名・メモで検索"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl text-sm pl-9 pr-3 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl text-sm pl-9 pr-3 py-2.5 text-slate-800 focus:outline-none focus:border-indigo-500"
                   />
                 </div>
                 <button
@@ -2808,7 +2759,7 @@ export default function App() {
                   className={`shrink-0 p-2.5 rounded-xl border transition-colors ${
                     isFilterOpen || hasActiveTransactionFilter
                       ? 'bg-indigo-600 border-indigo-600 text-white'
-                      : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700/60'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                   }`}
                   title="絞り込み"
                 >
@@ -2817,12 +2768,12 @@ export default function App() {
               </div>
 
               {isFilterOpen && (
-                <div className="space-y-3 pt-3 border-t border-slate-700/50">
+                <div className="space-y-3 pt-3 border-t border-slate-200">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <select
                       value={filterPaymentMethodId}
                       onChange={(e) => setFilterPaymentMethodId(e.target.value)}
-                      className="bg-slate-900 border border-slate-700 rounded-xl text-sm px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                     >
                       <option value="all">すべての支払い方法</option>
                       {paymentMethods.map((m) => (
@@ -2833,7 +2784,7 @@ export default function App() {
                     <select
                       value={filterCardId}
                       onChange={(e) => setFilterCardId(e.target.value)}
-                      className="bg-slate-900 border border-slate-700 rounded-xl text-sm px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                     >
                       <option value="all">すべてのカード</option>
                       {cards.map((c) => (
@@ -2844,7 +2795,7 @@ export default function App() {
                     <select
                       value={filterCategory}
                       onChange={(e) => setFilterCategory(e.target.value)}
-                      className="bg-slate-900 border border-slate-700 rounded-xl text-sm px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                     >
                       <option value="all">すべてのカテゴリ</option>
                       {CATEGORIES.map((cat) => (
@@ -2854,41 +2805,41 @@ export default function App() {
                   </div>
 
                   <div>
-                    <p className="text-[11px] text-slate-400 mb-1.5">期間（両方空欄なら表示中の月のみ）</p>
+                    <p className="text-[11px] text-slate-500 mb-1.5">期間（両方空欄なら表示中の月のみ）</p>
                     <div className="flex items-center gap-1.5">
                       <input
                         type="date"
                         value={filterDateFrom}
                         onChange={(e) => setFilterDateFrom(e.target.value)}
-                        className="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-xl text-sm px-2.5 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                       />
-                      <span className="text-slate-500 text-xs shrink-0">〜</span>
+                      <span className="text-slate-400 text-xs shrink-0">〜</span>
                       <input
                         type="date"
                         value={filterDateTo}
                         onChange={(e) => setFilterDateTo(e.target.value)}
-                        className="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-xl text-sm px-2.5 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-[11px] text-slate-400 mb-1.5">金額範囲</p>
+                    <p className="text-[11px] text-slate-500 mb-1.5">金額範囲</p>
                     <div className="flex items-center gap-1.5">
                       <input
                         type="number"
                         value={filterAmountMin}
                         onChange={(e) => setFilterAmountMin(e.target.value)}
                         placeholder="最小金額"
-                        className="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-xl text-sm px-2.5 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                       />
-                      <span className="text-slate-500 text-xs shrink-0">〜</span>
+                      <span className="text-slate-400 text-xs shrink-0">〜</span>
                       <input
                         type="number"
                         value={filterAmountMax}
                         onChange={(e) => setFilterAmountMax(e.target.value)}
                         placeholder="最大金額"
-                        className="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-xl text-sm px-2.5 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
                       />
                     </div>
                   </div>
@@ -2906,7 +2857,7 @@ export default function App() {
                         setFilterAmountMax('');
                         setSearchQuery('');
                       }}
-                      className="text-xs text-slate-400 hover:text-white underline underline-offset-2"
+                      className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2"
                     >
                       絞り込みをリセット
                     </button>
@@ -2915,18 +2866,18 @@ export default function App() {
               )}
 
               {(filterDateFrom || filterDateTo) && (
-                <p className="text-[11px] text-amber-300">期間を指定しているため、表示中の月に関わらず全期間から検索しています。</p>
+                <p className="text-[11px] text-amber-700">期間を指定しているため、表示中の月に関わらず全期間から検索しています。</p>
               )}
             </div>
 
             {/* 明細リスト */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl overflow-hidden shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
               {filteredTransactions.length === 0 ? (
-                <div className="p-8 text-center text-slate-400">
+                <div className="p-8 text-center text-slate-500">
                   該当する明細がありません。
                 </div>
               ) : (
-                <div className="divide-y divide-slate-700/50">
+                <div className="divide-y divide-slate-200">
                   {filteredTransactions.map((tx) => {
                     const paymentLabel = getPaymentLabel(tx);
                     const categoryObj = CATEGORIES.find((c) => c.id === tx.category) || CATEGORIES[CATEGORIES.length - 1];
@@ -2938,31 +2889,31 @@ export default function App() {
                         onClick={() => handleOpenEditTransaction(tx)}
                         role="button"
                         tabIndex={0}
-                        className="p-4 hover:bg-slate-700/30 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                        className="p-4 hover:bg-slate-100 transition-colors flex items-center justify-between gap-3 cursor-pointer"
                       >
                         <div className="flex items-center space-x-3.5 min-w-0">
-                          <div className={`p-2.5 rounded-xl bg-slate-700 ${categoryObj.color.split(' ')[1]} shrink-0`}>
+                          <div className={`p-2.5 rounded-xl bg-slate-200 ${categoryObj.color.split(' ')[1]} shrink-0`}>
                             <IconComponent className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-white text-sm sm:text-base flex items-center gap-1.5 min-w-0">
+                            <p className="font-semibold text-slate-900 text-sm sm:text-base flex items-center gap-1.5 min-w-0">
                               <span className="truncate">{tx.merchant || tx.memo}</span>
                               {tx.amount < 0 && (
-                                <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">返金</span>
+                                <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-bold">返金</span>
                               )}
                             </p>
-                            <div className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                            <div className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                               <div>{tx.date}</div>
-                              <div className="text-slate-300 font-medium truncate">{paymentLabel}</div>
+                              <div className="text-slate-600 font-medium truncate">{paymentLabel}</div>
                             </div>
                           </div>
                         </div>
 
                         <div className="flex items-center space-x-2 shrink-0">
-                          <span className={`font-bold text-base sm:text-lg ${tx.amount < 0 ? 'text-emerald-400' : 'text-white'}`}>
+                          <span className={`font-bold text-base sm:text-lg ${tx.amount < 0 ? 'text-emerald-600' : 'text-slate-900'}`}>
                             {formatSignedYen(tx.amount)}
                           </span>
-                          <ChevronRight className="w-4 h-4 text-slate-500" />
+                          <ChevronRight className="w-4 h-4 text-slate-400" />
                         </div>
                       </div>
                     );
@@ -2972,8 +2923,8 @@ export default function App() {
             </div>
 
             {/* 書き出し・読み込み（一覧の邪魔にならないよう最下部に配置） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-slate-400">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">
                 {inCapabilityHost
                   ? 'データのバックアップ、またはバックアップ用JSONファイルの読み込み'
                   : 'データのバックアップ、または明細のスクリーンショットを直接読み込めます'}
@@ -2982,7 +2933,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleExport}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium hover:bg-slate-700/60 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium hover:bg-slate-100 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   書き出し
@@ -2990,7 +2941,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleImportClick}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium hover:bg-slate-700/60 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium hover:bg-slate-100 transition-colors"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   読み込み
@@ -3004,13 +2955,13 @@ export default function App() {
         {/* --- タブ 3: カレンダー（支出カレンダー） --- */}
         {activeTab === 'calendar' && (
           <div className="space-y-6 animate-fadeIn">
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 sm:p-5 shadow-xl">
-              <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-indigo-400" />
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-indigo-600" />
                 支出カレンダー（{formattedMonth}）
               </h2>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-500 mb-1">
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 mb-1">
                 {['日', '月', '火', '水', '木', '金', '土'].map((w) => (
                   <div key={w}>{w}</div>
                 ))}
@@ -3028,22 +2979,22 @@ export default function App() {
                       const heat = ratio >= 0.8
                         ? 'bg-amber-500/20 border-amber-500/40'
                         : ratio >= 0.4
-                          ? 'bg-indigo-500/20 border-indigo-500/30'
+                          ? 'bg-indigo-100 border-indigo-200'
                           : ratio > 0
-                            ? 'bg-indigo-500/10 border-indigo-500/20'
-                            : 'border-transparent hover:bg-slate-700/40';
+                            ? 'bg-indigo-50 border-indigo-200'
+                            : 'border-transparent hover:bg-slate-100';
                       return (
                         <button
                           key={di}
                           type="button"
                           onClick={() => setSelectedCalendarDate(cell.dateKey)}
                           className={`aspect-square rounded-lg border p-0.5 flex flex-col items-center justify-center gap-0.5 transition-colors ${heat} ${
-                            isSelected ? 'ring-2 ring-indigo-400' : ''
+                            isSelected ? 'ring-2 ring-indigo-500' : ''
                           }`}
                         >
-                          <span className="text-[11px] sm:text-xs font-semibold text-slate-200">{cell.day}</span>
+                          <span className="text-[11px] sm:text-xs font-semibold text-slate-800">{cell.day}</span>
                           {entry && (
-                            <span className="text-[8px] sm:text-[9px] font-medium text-slate-300 leading-none">
+                            <span className="text-[8px] sm:text-[9px] font-medium text-slate-600 leading-none">
                               ¥{entry.total.toLocaleString()}
                             </span>
                           )}
@@ -3056,36 +3007,36 @@ export default function App() {
             </div>
 
             {/* 選択した日の支出一覧 */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               {selectedCalendarDate ? (
                 <>
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-base font-bold text-white">
+                    <h3 className="text-base font-bold text-slate-900">
                       {Number(selectedCalendarDate.slice(5, 7))}月{Number(selectedCalendarDate.slice(8, 10))}日
                     </h3>
-                    <span className="text-lg font-bold text-white">
+                    <span className="text-lg font-bold text-slate-900">
                       合計 ¥{(dailyTotals.get(selectedCalendarDate)?.total || 0).toLocaleString()}
                     </span>
                   </div>
                   {(dailyTotals.get(selectedCalendarDate)?.items || []).length === 0 ? (
-                    <p className="text-sm text-slate-500 text-center py-4">この日の支出はありません。</p>
+                    <p className="text-sm text-slate-400 text-center py-4">この日の支出はありません。</p>
                   ) : (
-                    <div className="divide-y divide-slate-700/50">
+                    <div className="divide-y divide-slate-200">
                       {dailyTotals.get(selectedCalendarDate).items.map((tx) => {
                         const categoryObj = CATEGORIES.find((c) => c.id === tx.category) || CATEGORIES[CATEGORIES.length - 1];
                         const IconComponent = categoryObj.icon;
                         return (
                           <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className={`p-2 rounded-lg bg-slate-700 ${categoryObj.color.split(' ')[1]} shrink-0`}>
+                              <div className={`p-2 rounded-lg bg-slate-200 ${categoryObj.color.split(' ')[1]} shrink-0`}>
                                 <IconComponent className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <p className="text-sm font-medium text-white truncate">{tx.merchant || tx.memo}</p>
-                                <p className="text-xs text-slate-400 truncate">{getPaymentLabel(tx)}</p>
+                                <p className="text-sm font-medium text-slate-900 truncate">{tx.merchant || tx.memo}</p>
+                                <p className="text-xs text-slate-500 truncate">{getPaymentLabel(tx)}</p>
                               </div>
                             </div>
-                            <span className={`text-sm font-bold shrink-0 ${tx.amount < 0 ? 'text-emerald-400' : 'text-white'}`}>{formatSignedYen(tx.amount)}</span>
+                            <span className={`text-sm font-bold shrink-0 ${tx.amount < 0 ? 'text-emerald-600' : 'text-slate-900'}`}>{formatSignedYen(tx.amount)}</span>
                           </div>
                         );
                       })}
@@ -3093,7 +3044,7 @@ export default function App() {
                   )}
                 </>
               ) : (
-                <p className="text-sm text-slate-500 text-center py-4">カレンダーの日付をタップすると、その日の支出明細が表示されます。</p>
+                <p className="text-sm text-slate-400 text-center py-4">カレンダーの日付をタップすると、その日の支出明細が表示されます。</p>
               )}
             </div>
           </div>
@@ -3105,7 +3056,7 @@ export default function App() {
 
             {/* 月間/年間 切り替え（支払い方法別・カテゴリ別は月間・年間の中に統合済み。
                 カテゴリの行をタップすると詳細モーダルが開く） */}
-            <div className="grid grid-cols-2 w-full bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700/50 gap-1">
+            <div className="grid grid-cols-2 w-full bg-white p-1.5 rounded-2xl border border-slate-200 gap-1">
               {[
                 { id: 'monthly', label: '月間' },
                 { id: 'yearly', label: '年間' },
@@ -3114,7 +3065,7 @@ export default function App() {
                   key={id}
                   onClick={() => setAnalysisMode(id)}
                   className={`py-2 px-3 rounded-xl text-sm font-medium text-center transition-all ${
-                    analysisMode === id ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+                    analysisMode === id ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {label}
@@ -3125,32 +3076,32 @@ export default function App() {
             {analysisMode === 'monthly' ? (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">総支出</p>
-                    <div className="mt-2 text-xl font-extrabold text-white">¥{totalMonthlyAmount.toLocaleString()}</div>
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">総支出</p>
+                    <div className="mt-2 text-xl font-extrabold text-slate-900">¥{totalMonthlyAmount.toLocaleString()}</div>
                     {monthOverMonth && (
-                      <p className={`mt-1 text-[11px] font-semibold ${monthOverMonth.diff > 0 ? 'text-rose-400' : monthOverMonth.diff < 0 ? 'text-emerald-400' : 'text-slate-400'}`}>
+                      <p className={`mt-1 text-[11px] font-semibold ${monthOverMonth.diff > 0 ? 'text-rose-600' : monthOverMonth.diff < 0 ? 'text-emerald-600' : 'text-slate-500'}`}>
                         {monthOverMonth.diff > 0 ? '▲' : monthOverMonth.diff < 0 ? '▼' : '―'}
                         {' '}{Math.abs(monthOverMonth.pct).toFixed(1)}% 先月比
                       </p>
                     )}
                   </div>
-                  <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">1日平均</p>
-                    <div className="mt-2 text-xl font-extrabold text-white">¥{Math.round(dailyAverageThisMonth).toLocaleString()}</div>
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">1日平均</p>
+                    <div className="mt-2 text-xl font-extrabold text-slate-900">¥{Math.round(dailyAverageThisMonth).toLocaleString()}</div>
                   </div>
                 </div>
 
-                <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
-                  <h3 className="text-base font-bold text-white mb-2 flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-indigo-400" />
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                  <h3 className="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-indigo-600" />
                     カテゴリ別
                   </h3>
                   {totalMonthlyAmount === 0 ? (
-                    <p className="text-sm text-slate-400 text-center py-6">この月の支出はありません。</p>
+                    <p className="text-sm text-slate-500 text-center py-6">この月の支出はありません。</p>
                   ) : (
                     <>
-                      <div className="mb-3 pb-3 border-b border-slate-700/50">
+                      <div className="mb-3 pb-3 border-b border-slate-200">
                         <DonutChart
                           slices={categoryStats.map((cat) => ({ id: cat.id, label: cat.name, value: cat.amount, colorName: categoryColorName(cat) }))}
                           centerLabel="今月の支出"
@@ -3166,21 +3117,21 @@ export default function App() {
                             key={cat.id}
                             type="button"
                             onClick={() => openCategoryDrilldown(cat.id)}
-                            className="w-full text-left space-y-0.5 -mx-2 px-2 py-1 rounded-lg hover:bg-slate-700/40 transition-colors"
+                            className="w-full text-left space-y-0.5 -mx-2 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
                           >
                             <div className="flex items-center justify-between text-sm">
                               <div className="flex items-center space-x-2">
-                                <div className={`p-1.5 rounded-lg bg-slate-700 ${cat.color.split(' ')[1]}`}>
+                                <div className={`p-1.5 rounded-lg bg-slate-200 ${cat.color.split(' ')[1]}`}>
                                   <IconComponent className="w-4 h-4" />
                                 </div>
-                                <span className="font-medium text-slate-200">{cat.name}</span>
+                                <span className="font-medium text-slate-800">{cat.name}</span>
                               </div>
                               <div className="text-right">
-                                <span className="font-bold text-white">¥{cat.amount.toLocaleString()}</span>
-                                <span className="text-xs text-slate-400 ml-2">({cat.percentage}%)</span>
+                                <span className="font-bold text-slate-900">¥{cat.amount.toLocaleString()}</span>
+                                <span className="text-xs text-slate-500 ml-2">({cat.percentage}%)</span>
                               </div>
                             </div>
-                            <div className="w-full bg-slate-700/50 rounded-full h-1.5 overflow-hidden">
+                            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                               <div
                                 className={`h-full rounded-full transition-all duration-500 ${cat.color.split(' ')[0]}`}
                                 style={{ width: `${cat.percentage}%` }}
@@ -3194,21 +3145,21 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                  <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-                    <Wallet className="w-4 h-4 text-indigo-400" />
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                  <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <Wallet className="w-4 h-4 text-indigo-600" />
                     支払い方法別
                   </h3>
                   {paymentMethodMonthlyStats.length === 0 ? (
-                    <p className="text-sm text-slate-400 text-center py-6">この月の支出はありません。</p>
+                    <p className="text-sm text-slate-500 text-center py-6">この月の支出はありません。</p>
                   ) : (
                     <div className="space-y-2">
                       {paymentMethodMonthlyStats.map((pm) => (
                         <div key={pm.id} className="flex items-center justify-between text-sm">
-                          <span className="text-slate-300">{pm.name}</span>
+                          <span className="text-slate-600">{pm.name}</span>
                           <div className="text-right">
-                            <span className="font-bold text-white">¥{pm.amount.toLocaleString()}</span>
-                            <span className="text-xs text-slate-400 ml-2">({pm.percentage}%)</span>
+                            <span className="font-bold text-slate-900">¥{pm.amount.toLocaleString()}</span>
+                            <span className="text-xs text-slate-500 ml-2">({pm.percentage}%)</span>
                           </div>
                         </div>
                       ))}
@@ -3219,42 +3170,42 @@ export default function App() {
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">年間支出</p>
-                    <div className="mt-2 text-2xl font-extrabold text-white">¥{yearlyTotal.toLocaleString()}</div>
+                  <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">年間支出</p>
+                    <div className="mt-2 text-2xl font-extrabold text-slate-900">¥{yearlyTotal.toLocaleString()}</div>
                   </div>
-                  <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">月平均</p>
-                    <div className="mt-2 text-2xl font-extrabold text-white">¥{Math.round(yearlyTotal / 12).toLocaleString()}</div>
+                  <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">月平均</p>
+                    <div className="mt-2 text-2xl font-extrabold text-slate-900">¥{Math.round(yearlyTotal / 12).toLocaleString()}</div>
                   </div>
-                  <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">最も支出が多かった月</p>
+                  <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">最も支出が多かった月</p>
                     {topSpendingMonth ? (
                       <div className="mt-2">
-                        <div className="text-lg font-bold text-white">{topSpendingMonth.xLabel}</div>
-                        <div className="text-indigo-400 font-semibold mt-0.5">¥{topSpendingMonth.value.toLocaleString()}</div>
+                        <div className="text-lg font-bold text-slate-900">{topSpendingMonth.xLabel}</div>
+                        <div className="text-indigo-600 font-semibold mt-0.5">¥{topSpendingMonth.value.toLocaleString()}</div>
                       </div>
                     ) : (
-                      <p className="mt-2 text-slate-500 text-sm">データがありません</p>
+                      <p className="mt-2 text-slate-400 text-sm">データがありません</p>
                     )}
                   </div>
                 </div>
 
-                <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                  <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-indigo-400" />
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                  <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-indigo-600" />
                     年別比較
                   </h3>
                   <YearlyBarChart series={yearlyComparisonSeries} highlightKey={String(analysisYear)} />
                 </div>
 
-                <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl">
-                  <h3 className="text-base font-bold text-white mb-2 flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-indigo-400" />
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                  <h3 className="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-indigo-600" />
                     カテゴリ別
                   </h3>
                   {yearlyTotal === 0 ? (
-                    <p className="text-sm text-slate-400 text-center py-6">この年の支出はありません。</p>
+                    <p className="text-sm text-slate-500 text-center py-6">この年の支出はありません。</p>
                   ) : (
                     <div className="space-y-1.5">
                       {yearlyCategoryStats.filter((c) => c.amount > 0).map((cat) => {
@@ -3264,21 +3215,21 @@ export default function App() {
                             key={cat.id}
                             type="button"
                             onClick={() => openCategoryDrilldown(cat.id)}
-                            className="w-full text-left space-y-0.5 -mx-2 px-2 py-1 rounded-lg hover:bg-slate-700/40 transition-colors"
+                            className="w-full text-left space-y-0.5 -mx-2 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
                           >
                             <div className="flex items-center justify-between text-sm">
                               <div className="flex items-center space-x-2">
-                                <div className={`p-1.5 rounded-lg bg-slate-700 ${cat.color.split(' ')[1]}`}>
+                                <div className={`p-1.5 rounded-lg bg-slate-200 ${cat.color.split(' ')[1]}`}>
                                   <IconComponent className="w-4 h-4" />
                                 </div>
-                                <span className="font-medium text-slate-200">{cat.name}</span>
+                                <span className="font-medium text-slate-800">{cat.name}</span>
                               </div>
                               <div className="text-right">
-                                <span className="font-bold text-white">¥{cat.amount.toLocaleString()}</span>
-                                <span className="text-xs text-slate-400 ml-2">({cat.percentage}%)</span>
+                                <span className="font-bold text-slate-900">¥{cat.amount.toLocaleString()}</span>
+                                <span className="text-xs text-slate-500 ml-2">({cat.percentage}%)</span>
                               </div>
                             </div>
-                            <div className="w-full bg-slate-700/50 rounded-full h-1.5 overflow-hidden">
+                            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                               <div
                                 className={`h-full rounded-full transition-all duration-500 ${cat.color.split(' ')[0]}`}
                                 style={{ width: `${cat.percentage}%` }}
@@ -3291,21 +3242,21 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                  <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-                    <Wallet className="w-4 h-4 text-indigo-400" />
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                  <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <Wallet className="w-4 h-4 text-indigo-600" />
                     支払い方法別
                   </h3>
                   {yearlyTotal === 0 ? (
-                    <p className="text-sm text-slate-400 text-center py-6">この年の支出はありません。</p>
+                    <p className="text-sm text-slate-500 text-center py-6">この年の支出はありません。</p>
                   ) : (
                     <div className="space-y-2">
                       {yearlyPaymentMethodStats.map((pm) => (
                         <div key={pm.id} className="flex items-center justify-between text-sm">
-                          <span className="text-slate-300">{pm.name}</span>
+                          <span className="text-slate-600">{pm.name}</span>
                           <div className="text-right">
-                            <span className="font-bold text-white">¥{pm.amount.toLocaleString()}</span>
-                            <span className="text-xs text-slate-400 ml-2">({pm.percentage}%)</span>
+                            <span className="font-bold text-slate-900">¥{pm.amount.toLocaleString()}</span>
+                            <span className="text-xs text-slate-500 ml-2">({pm.percentage}%)</span>
                           </div>
                         </div>
                       ))}
@@ -3322,8 +3273,8 @@ export default function App() {
           <div className="space-y-6 animate-fadeIn">
             <div className="flex justify-between items-center">
               <div>
-                <h2 className="text-lg font-bold text-white">登録クレジットカード一覧</h2>
-                <p className="text-xs text-slate-400">カードの管理・追加・削除を行えます</p>
+                <h2 className="text-lg font-bold text-slate-900">登録クレジットカード一覧</h2>
+                <p className="text-xs text-slate-500">カードの管理・追加・削除を行えます</p>
               </div>
               <button
                 onClick={() => {
@@ -3345,7 +3296,7 @@ export default function App() {
                 return (
                   <div
                     key={card.id}
-                    className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4"
+                    className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4"
                   >
                     {/* カード上部表示 */}
                     <div className="flex items-start justify-between">
@@ -3358,18 +3309,18 @@ export default function App() {
                           <CreditCard className="w-6 h-6 text-white" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-bold text-white text-base truncate">{card.name}</h3>
-                          <p className="text-xs text-slate-400">{card.brand} •••• {card.last4}</p>
+                          <h3 className="font-bold text-slate-900 text-base truncate">{card.name}</h3>
+                          <p className="text-xs text-slate-500">{card.brand} •••• {card.last4}</p>
                         </div>
                         <ChevronDown
-                          className={`w-4 h-4 text-slate-400 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
+                          className={`w-4 h-4 text-slate-500 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
                         />
                       </button>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
                           onClick={() => handleOpenEditCard(card)}
-                          className="p-2 text-slate-400 hover:text-indigo-400 hover:bg-slate-700 rounded-xl transition-colors"
+                          className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-200 rounded-xl transition-colors"
                           title="カード情報を編集"
                         >
                           <Pencil className="w-4 h-4" />
@@ -3378,20 +3329,20 @@ export default function App() {
                     </div>
 
                     {/* 詳細設定情報（常に表示。一覧性を保つための最低限の情報） */}
-                    <div className="grid grid-cols-3 gap-2 bg-slate-900/50 p-3 rounded-xl text-xs border border-slate-700/40">
+                    <div className="grid grid-cols-3 gap-2 bg-slate-100 p-3 rounded-xl text-xs border border-slate-200">
                       <div>
-                        <span className="text-slate-400 block">利用限度額</span>
-                        <span className="font-semibold text-slate-200">
+                        <span className="text-slate-500 block">利用限度額</span>
+                        <span className="font-semibold text-slate-800">
                           {card.limit ? `¥${card.limit.toLocaleString()}` : '未設定'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block">締め日</span>
-                        <span className="font-semibold text-slate-200">{card.billingDay}</span>
+                        <span className="text-slate-500 block">締め日</span>
+                        <span className="font-semibold text-slate-800">{card.billingDay}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block">支払日</span>
-                        <span className="font-semibold text-slate-200">毎月{card.paymentDay}日</span>
+                        <span className="text-slate-500 block">支払日</span>
+                        <span className="font-semibold text-slate-800">毎月{card.paymentDay}日</span>
                       </div>
                     </div>
 
@@ -3399,113 +3350,26 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => toggleCardExpanded(card.id)}
-                        className="text-xs text-indigo-400 hover:text-indigo-300 font-medium"
+                        className="text-xs text-indigo-600 hover:text-indigo-500 font-medium"
                       >
-                        詳細を見る（カード番号・口座・年間累計など）
+                        詳細を見る（引落口座・年間累計など）
                       </button>
                     )}
 
                     {isExpanded && (
                       <>
-                        {/* カード番号・有効期限・セキュリティコード・名義 */}
-                        <div className="bg-slate-900/50 p-3.5 rounded-xl border border-slate-700/40 space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                              <User className="w-3.5 h-3.5" />
-                              {card.holderName || '名義未登録'}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => toggleCardReveal(card.id)}
-                              className="flex items-center gap-1 text-[11px] font-medium text-indigo-400 hover:text-indigo-300"
-                            >
-                              {revealedCards.has(card.id) ? (
-                                <>
-                                  <EyeOff className="w-3.5 h-3.5" /> 隠す
-                                </>
-                              ) : (
-                                <>
-                                  <Eye className="w-3.5 h-3.5" /> 詳細を表示
-                                </>
-                              )}
-                            </button>
-                          </div>
-
-                          <div>
-                            <span className="text-[10px] text-slate-500 block mb-0.5">カード番号</span>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-sm text-slate-200 tracking-wider">
-                                {revealedCards.has(card.id) ? formatCardNumber(card.number) : maskCardNumber(card.number, card.last4)}
-                              </span>
-                              {revealedCards.has(card.id) && card.number && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopyToClipboard(card.number.replace(/\D/g, ''), `${card.id}:number`)}
-                                  className="p-1 text-slate-500 hover:text-indigo-400 shrink-0"
-                                  title="カード番号をコピー"
-                                >
-                                  {copiedField === `${card.id}:number` ? (
-                                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                  ) : (
-                                    <Copy className="w-3.5 h-3.5" />
-                                  )}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="min-w-0">
-                              <span className="text-[10px] text-slate-500 block mb-0.5">有効期限</span>
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono text-sm text-slate-200">
-                                  {revealedCards.has(card.id) ? (card.expiry || '未登録') : '••/••'}
-                                </span>
-                                {revealedCards.has(card.id) && card.expiry && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyToClipboard(card.expiry, `${card.id}:expiry`)}
-                                    className="p-1 text-slate-500 hover:text-indigo-400 shrink-0"
-                                    title="有効期限をコピー"
-                                  >
-                                    {copiedField === `${card.id}:expiry` ? (
-                                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                    ) : (
-                                      <Copy className="w-3.5 h-3.5" />
-                                    )}
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                            <div className="min-w-0">
-                              <span className="text-[10px] text-slate-500 block mb-0.5">セキュリティコード</span>
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono text-sm text-slate-200">
-                                  {revealedCards.has(card.id) ? (card.cvv || '未登録') : '•••'}
-                                </span>
-                                {revealedCards.has(card.id) && card.cvv && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyToClipboard(card.cvv, `${card.id}:cvv`)}
-                                    className="p-1 text-slate-500 hover:text-indigo-400 shrink-0"
-                                    title="セキュリティコードをコピー"
-                                  >
-                                    {copiedField === `${card.id}:cvv` ? (
-                                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                    ) : (
-                                      <Copy className="w-3.5 h-3.5" />
-                                    )}
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          </div>
+                        {/* カード番号は下4桁のみ表示（フル桁・有効期限・CVV・名義は保持しない仕様） */}
+                        <div className="bg-slate-100 p-3.5 rounded-xl border border-slate-200">
+                          <span className="text-[10px] text-slate-400 block mb-0.5">カード番号（下4桁）</span>
+                          <span className="font-mono text-sm text-slate-800 tracking-wider">
+                            {maskCardNumber(card.last4)}
+                          </span>
                         </div>
 
                         {/* 補足情報: 引落口座・今年の累計/月平均・変化検知（控えめに1行ずつ） */}
-                        <div className="text-[11px] text-slate-500 space-y-0.5">
+                        <div className="text-[11px] text-slate-400 space-y-0.5">
                           {card.bankAccount && (
-                            <p>引落口座: <span className="text-slate-400">{card.bankAccount}</span></p>
+                            <p>引落口座: <span className="text-slate-500">{card.bankAccount}</span></p>
                           )}
                           <p>
                             今年の累計 ¥{(cardYearlyStats[card.id]?.total || 0).toLocaleString()}
@@ -3526,11 +3390,11 @@ export default function App() {
             </div>
 
             {/* その他の支払い方法（デビットカード・現金など） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-white">支払い方法</h2>
-                  <p className="text-xs text-slate-400">デビットカード・現金などを追加できます</p>
+                  <h2 className="text-lg font-bold text-slate-900">支払い方法</h2>
+                  <p className="text-xs text-slate-500">デビットカード・現金などを追加できます</p>
                 </div>
                 <button
                   onClick={handleOpenAddPaymentMethod}
@@ -3541,9 +3405,9 @@ export default function App() {
                 </button>
               </div>
               {paymentMethods.filter((m) => m.id !== PAYMENT_METHOD_CREDIT_CARD_ID).length === 0 ? (
-                <p className="text-sm text-slate-500">登録されている支払い方法はありません。</p>
+                <p className="text-sm text-slate-400">登録されている支払い方法はありません。</p>
               ) : (
-                <div className="divide-y divide-slate-700/50">
+                <div className="divide-y divide-slate-200">
                   {paymentMethods
                     .filter((m) => m.id !== PAYMENT_METHOD_CREDIT_CARD_ID)
                     .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
@@ -3553,20 +3417,20 @@ export default function App() {
                         onClick={() => handleOpenEditPaymentMethod(method)}
                         role="button"
                         tabIndex={0}
-                        className="py-3 flex items-center justify-between gap-3 -mx-5 px-5 cursor-pointer hover:bg-slate-700/30 transition-colors"
+                        className="py-3 flex items-center justify-between gap-3 -mx-5 px-5 cursor-pointer hover:bg-slate-100 transition-colors"
                       >
                         <div className="flex items-center space-x-3 min-w-0">
-                          <div className="p-2.5 rounded-xl bg-slate-700 text-indigo-400 shrink-0">
+                          <div className="p-2.5 rounded-xl bg-slate-200 text-indigo-600 shrink-0">
                             <Wallet className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-white text-sm truncate">{method.name}</p>
-                            <p className="text-xs text-slate-500 mt-0.5 truncate">
+                            <p className="font-semibold text-slate-900 text-sm truncate">{method.name}</p>
+                            <p className="text-xs text-slate-400 mt-0.5 truncate">
                               {PAYMENT_METHOD_TYPE_LABELS[method.type] || 'その他'}
                             </p>
                           </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                       </div>
                     ))}
                 </div>
@@ -3574,11 +3438,11 @@ export default function App() {
             </div>
 
             {/* 定期支出（サブスクなど） */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-white">定期支出（サブスクなど）</h2>
-                  <p className="text-xs text-slate-400">1回登録すると、毎月自動で明細に記録されます</p>
+                  <h2 className="text-lg font-bold text-slate-900">定期支出（サブスクなど）</h2>
+                  <p className="text-xs text-slate-500">1回登録すると、毎月自動で明細に記録されます</p>
                 </div>
                 <button
                   onClick={handleOpenAddRecurring}
@@ -3589,9 +3453,9 @@ export default function App() {
                 </button>
               </div>
               {recurringTransactions.length === 0 ? (
-                <p className="text-sm text-slate-500">登録されている定期支出はありません。</p>
+                <p className="text-sm text-slate-400">登録されている定期支出はありません。</p>
               ) : (
-                <div className="divide-y divide-slate-700/50">
+                <div className="divide-y divide-slate-200">
                   {recurringTransactions.map((template) => {
                     const categoryObj = CATEGORIES.find((c) => c.id === template.category) || CATEGORIES[CATEGORIES.length - 1];
                     const IconComponent = categoryObj.icon;
@@ -3602,22 +3466,22 @@ export default function App() {
                         onClick={() => handleOpenEditRecurring(template)}
                         role="button"
                         tabIndex={0}
-                        className="py-3 flex items-center justify-between gap-3 -mx-5 px-5 cursor-pointer hover:bg-slate-700/30 transition-colors"
+                        className="py-3 flex items-center justify-between gap-3 -mx-5 px-5 cursor-pointer hover:bg-slate-100 transition-colors"
                       >
                         <div className="flex items-center space-x-3 min-w-0">
-                          <div className={`p-2.5 rounded-xl bg-slate-700 ${categoryObj.color.split(' ')[1]} shrink-0`}>
+                          <div className={`p-2.5 rounded-xl bg-slate-200 ${categoryObj.color.split(' ')[1]} shrink-0`}>
                             <IconComponent className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-white text-sm truncate">{template.name}</p>
-                            <p className="text-xs text-slate-500 mt-0.5 truncate">
+                            <p className="font-semibold text-slate-900 text-sm truncate">{template.name}</p>
+                            <p className="text-xs text-slate-400 mt-0.5 truncate">
                               毎月{dayLabel} ・ {getPaymentLabel(template)}
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-base font-bold text-white">¥{Number(template.amount).toLocaleString()}</span>
-                          <ChevronRight className="w-4 h-4 text-slate-500" />
+                          <span className="text-base font-bold text-slate-900">¥{Number(template.amount).toLocaleString()}</span>
+                          <ChevronRight className="w-4 h-4 text-slate-400" />
                         </div>
                       </div>
                     );
@@ -3627,26 +3491,26 @@ export default function App() {
             </div>
 
             {/* 支払いカレンダー */}
-            <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-              <h2 className="text-lg font-bold text-white mb-4">支払いカレンダー（{formattedMonth}）</h2>
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 mb-4">支払いカレンダー（{formattedMonth}）</h2>
               {scheduleCalendarDays.length === 0 ? (
-                <p className="text-sm text-slate-500">この月に支払日があるカードはありません。</p>
+                <p className="text-sm text-slate-400">この月に支払日があるカードはありません。</p>
               ) : (
                 <div className="space-y-4">
                   {scheduleCalendarDays.map(({ day, items }) => (
                     <div key={day} className="flex gap-4">
                       <div className="w-10 shrink-0 text-center">
-                        <div className="text-lg font-bold text-white">{day}</div>
-                        <div className="text-[10px] text-slate-500">日</div>
+                        <div className="text-lg font-bold text-slate-900">{day}</div>
+                        <div className="text-[10px] text-slate-400">日</div>
                       </div>
                       <div className="flex-1 space-y-1.5 min-w-0">
                         {items.map(({ card, amount }) => (
                           <div
                             key={card.id}
-                            className="flex items-center justify-between gap-3 bg-slate-900/50 rounded-xl px-3 py-2 min-w-0"
+                            className="flex items-center justify-between gap-3 bg-slate-100 rounded-xl px-3 py-2 min-w-0"
                           >
-                            <span className="text-sm text-slate-200 truncate">{card.name}</span>
-                            <span className="text-sm font-bold text-white shrink-0">¥{amount.toLocaleString()}</span>
+                            <span className="text-sm text-slate-800 truncate">{card.name}</span>
+                            <span className="text-sm font-bold text-slate-900 shrink-0">¥{amount.toLocaleString()}</span>
                           </div>
                         ))}
                       </div>
@@ -3658,14 +3522,14 @@ export default function App() {
 
             {/* 引落口座別必要額 */}
             {bankAccountTotals.length > 0 && (
-              <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                <h2 className="text-lg font-bold text-white mb-1">今月の引落口座別必要額</h2>
-                <p className="text-xs text-slate-500 mb-4">引落口座を設定しているカードのみ集計しています</p>
+              <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <h2 className="text-lg font-bold text-slate-900 mb-1">今月の引落口座別必要額</h2>
+                <p className="text-xs text-slate-400 mb-4">引落口座を設定しているカードのみ集計しています</p>
                 <div className="space-y-2">
                   {bankAccountTotals.map(({ bankAccount, amount }) => (
                     <div key={bankAccount} className="flex items-center justify-between gap-3">
-                      <span className="text-sm text-slate-300 truncate">{bankAccount}</span>
-                      <span className="text-base font-bold text-white shrink-0">¥{amount.toLocaleString()}</span>
+                      <span className="text-sm text-slate-600 truncate">{bankAccount}</span>
+                      <span className="text-base font-bold text-slate-900 shrink-0">¥{amount.toLocaleString()}</span>
                     </div>
                   ))}
                 </div>
@@ -3679,7 +3543,7 @@ export default function App() {
 
       {/* モバイル専用: 画面下部に固定するタブバー（sm以上では上部の横並びタブを使うため非表示） */}
       <nav
-        className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 pb-[env(safe-area-inset-bottom)]"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5">
           {[
@@ -3694,7 +3558,7 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab(id)}
               className={`flex flex-col items-center justify-center gap-0.5 py-2 min-w-0 min-h-[50px] transition-colors ${
-                activeTab === id ? 'text-indigo-400' : 'text-slate-500'
+                activeTab === id ? 'text-indigo-600' : 'text-slate-400'
               }`}
             >
               <Icon className="w-5 h-5 shrink-0" />
@@ -3716,15 +3580,15 @@ export default function App() {
       {/* 4. モーダル: 利用明細の記録 */}
       {isAddTransactionOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-indigo-600" />
                 {editingTxId ? '利用明細の編集' : '利用明細の登録'}
               </h3>
               <button
                 onClick={handleCloseTransactionModal}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3737,7 +3601,7 @@ export default function App() {
                   handleCloseTransactionModal();
                   handleImportClick();
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-slate-600 text-slate-300 text-sm font-medium hover:bg-slate-700/40 transition-colors"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-slate-600 text-slate-600 text-sm font-medium hover:bg-slate-100 transition-colors"
               >
                 <Upload className="w-4 h-4" />
                 スクリーンショットから読み込む
@@ -3747,24 +3611,24 @@ export default function App() {
             <form onSubmit={handleSaveTransaction} className="space-y-5">
               {/* 利用金額 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">利用金額 (円)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">利用金額 (円)</label>
                 <input
                   type="number"
                   required
                   placeholder="例: 3500"
                   value={newTx.amount}
                   onChange={(e) => setNewTx({ ...newTx, amount: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold text-lg focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               {/* 支払い方法選択（クレジットカードの場合のみ、下にカード選択が出る） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">支払い方法</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">支払い方法</label>
                 <select
                   value={newTx.paymentMethodId}
                   onChange={(e) => setNewTx({ ...newTx, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3774,11 +3638,11 @@ export default function App() {
 
               {(paymentMethods.find((m) => m.id === newTx.paymentMethodId)?.type ?? 'credit_card') === 'credit_card' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">カード</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カード</label>
                   <select
                     value={newTx.cardId}
                     onChange={(e) => setNewTx({ ...newTx, cardId: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -3793,21 +3657,21 @@ export default function App() {
                   スマホでは縦積みにして回避する。 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">利用日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">利用日</label>
                   <input
                     type="date"
                     required
                     value={newTx.date}
                     onChange={(e) => setNewTx({ ...newTx, date: e.target.value })}
-                    className="w-full min-w-0 appearance-none bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   />
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">カテゴリ</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カテゴリ</label>
                   <select
                     value={newTx.category}
                     onChange={(e) => setNewTx({ ...newTx, category: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -3818,25 +3682,25 @@ export default function App() {
 
               {/* 店舗名 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">店舗名</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">店舗名</label>
                 <input
                   type="text"
                   placeholder="例: セブンイレブン、Amazonなど"
                   value={newTx.merchant}
                   onChange={(e) => setNewTx({ ...newTx, merchant: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               {/* メモ（自由記述） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">メモ（任意）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">メモ（任意）</label>
                 <input
                   type="text"
                   placeholder="例: 誕生日プレゼント"
                   value={newTx.memo}
                   onChange={(e) => setNewTx({ ...newTx, memo: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -3844,7 +3708,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCloseTransactionModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-medium text-sm hover:bg-slate-700/50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
@@ -3859,7 +3723,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeleteTransaction(editingTxId)}
-                  className="w-full py-2.5 rounded-xl border border-red-900/50 text-red-400 font-medium text-sm hover:bg-red-950/30 transition-colors"
+                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   この明細を削除する
                 </button>
@@ -3872,15 +3736,15 @@ export default function App() {
       {/* 5. モーダル: カードの登録・編集 */}
       {isAddCardOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-indigo-600" />
                 {editingCardId ? 'カード情報を編集' : '新しいカードを追加'}
               </h3>
               <button
                 onClick={handleCloseCardModal}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3888,23 +3752,23 @@ export default function App() {
 
             <form onSubmit={handleSaveCard} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">カード名</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">カード名</label>
                 <input
                   type="text"
                   required
                   placeholder="例: 三井住友カード, 楽天ゴールドカード"
                   value={newCard.name}
                   onChange={(e) => setNewCard({ ...newCard, name: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">国際ブランド</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">国際ブランド</label>
                 <select
                   value={newCard.brand}
                   onChange={(e) => setNewCard({ ...newCard, brand: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 >
                   <option value="VISA">VISA</option>
                   <option value="Mastercard">Mastercard</option>
@@ -3914,59 +3778,22 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">カード番号</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">カード番号（下4桁）</label>
                 <input
                   type="text"
                   inputMode="numeric"
-                  maxLength={19}
-                  placeholder="1234 5678 9012 3456"
-                  value={newCard.number.replace(/(.{4})(?=.)/g, '$1 ')}
-                  onChange={handleCardNumberChange}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm font-mono tracking-wider focus:outline-none focus:border-indigo-500"
+                  maxLength={4}
+                  placeholder="1234"
+                  value={newCard.last4}
+                  onChange={(e) => setNewCard({ ...newCard, last4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-indigo-500"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">名義人</label>
-                <input
-                  type="text"
-                  placeholder="例: TARO YAMADA"
-                  value={newCard.holderName}
-                  onChange={(e) => setNewCard({ ...newCard, holderName: e.target.value.toUpperCase() })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">有効期限</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={5}
-                    placeholder="MM/YY"
-                    value={newCard.expiry}
-                    onChange={handleExpiryChange}
-                    className="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm font-mono focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">セキュリティコード</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="123"
-                    value={newCard.cvv}
-                    onChange={(e) => setNewCard({ ...newCard, cvv: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm font-mono focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
+                <p className="text-[11px] text-slate-400 mt-1.5">カード番号は下4桁のみ保存されます（フル桁・有効期限・セキュリティコード・名義は保存しません）</p>
               </div>
 
               {/* カードテーマ色設定 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">カードデザインカラー</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">カードデザインカラー</label>
                 <div className="grid grid-cols-5 gap-2">
                   {Object.keys(CARD_THEMES).map((key) => (
                     <button
@@ -3983,46 +3810,46 @@ export default function App() {
 
               {/* 利用限度額 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">月間利用限度額 (円)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">月間利用限度額 (円)</label>
                 <input
                   type="number"
                   placeholder="300000"
                   value={newCard.limit}
                   onChange={(e) => setNewCard({ ...newCard, limit: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">締め日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">締め日</label>
                   <input
                     type="text"
                     placeholder="例: 末日, 15日"
                     value={newCard.billingDay}
                     onChange={(e) => setNewCard({ ...newCard, billingDay: e.target.value })}
-                    className="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   />
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">引き落とし日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">引き落とし日</label>
                   <input
                     type="text"
                     placeholder="例: 27日, 10日"
                     value={newCard.paymentDay}
                     onChange={(e) => setNewCard({ ...newCard, paymentDay: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
 
               {/* 支払日が土日の場合の調整 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">支払日が土日の場合</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">支払日が土日の場合</label>
                 <select
                   value={newCard.weekendAdjustment}
                   onChange={(e) => setNewCard({ ...newCard, weekendAdjustment: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 >
                   <option value="none">調整しない</option>
                   <option value="next">翌営業日にする</option>
@@ -4032,13 +3859,13 @@ export default function App() {
 
               {/* 引落口座（任意） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">引落口座（任意）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">引落口座（任意）</label>
                 <input
                   type="text"
                   placeholder="例: 三井住友銀行"
                   value={newCard.bankAccount}
                   onChange={(e) => setNewCard({ ...newCard, bankAccount: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -4046,7 +3873,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCloseCardModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-medium text-sm hover:bg-slate-700/50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
@@ -4061,7 +3888,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeleteCard(editingCardId)}
-                  className="w-full py-2.5 rounded-xl border border-red-900/50 text-red-400 font-medium text-sm hover:bg-red-950/30 transition-colors"
+                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   このカードを削除する
                 </button>
@@ -4074,15 +3901,15 @@ export default function App() {
       {/* 5.5 モーダル: 定期支出（サブスクなど）の登録・編集 */}
       {isRecurringModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <Repeat className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <Repeat className="w-5 h-5 text-indigo-600" />
                 {editingRecurringId ? '定期支出を編集' : '定期支出を追加'}
               </h3>
               <button
                 onClick={handleCloseRecurringModal}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4090,35 +3917,35 @@ export default function App() {
 
             <form onSubmit={handleSaveRecurring} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">名称</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">名称</label>
                 <input
                   type="text"
                   required
                   placeholder="例: Netflix、Spotifyなど"
                   value={newRecurring.name}
                   onChange={(e) => setNewRecurring({ ...newRecurring, name: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">金額 (円)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">金額 (円)</label>
                 <input
                   type="number"
                   required
                   placeholder="例: 1500"
                   value={newRecurring.amount}
                   onChange={(e) => setNewRecurring({ ...newRecurring, amount: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold text-lg focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">支払い方法</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">支払い方法</label>
                 <select
                   value={newRecurring.paymentMethodId}
                   onChange={(e) => setNewRecurring({ ...newRecurring, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -4128,11 +3955,11 @@ export default function App() {
 
               {(paymentMethods.find((m) => m.id === newRecurring.paymentMethodId)?.type ?? 'credit_card') === 'credit_card' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">カード</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カード</label>
                   <select
                     value={newRecurring.cardId}
                     onChange={(e) => setNewRecurring({ ...newRecurring, cardId: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -4143,22 +3970,22 @@ export default function App() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">毎月の支払日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">毎月の支払日</label>
                   <input
                     type="text"
                     required
                     placeholder="例: 1, 27, 末日"
                     value={newRecurring.dayOfMonth}
                     onChange={(e) => setNewRecurring({ ...newRecurring, dayOfMonth: e.target.value })}
-                    className="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   />
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-300 mb-2">カテゴリ</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カテゴリ</label>
                   <select
                     value={newRecurring.category}
                     onChange={(e) => setNewRecurring({ ...newRecurring, category: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -4168,17 +3995,17 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">メモ（任意）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">メモ（任意）</label>
                 <input
                   type="text"
                   placeholder="例: 家族プラン"
                   value={newRecurring.memo}
                   onChange={(e) => setNewRecurring({ ...newRecurring, memo: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-400">
                 登録すると、設定した支払日が来るたびに自動で明細に記録されます（アプリを開いたときに、まだ記録されていない分がまとめて反映されます）。
               </p>
 
@@ -4186,7 +4013,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCloseRecurringModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-medium text-sm hover:bg-slate-700/50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
@@ -4201,7 +4028,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeleteRecurring(editingRecurringId)}
-                  className="w-full py-2.5 rounded-xl border border-red-900/50 text-red-400 font-medium text-sm hover:bg-red-950/30 transition-colors"
+                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   この定期支出を削除する
                 </button>
@@ -4214,15 +4041,15 @@ export default function App() {
       {/* 5.6 モーダル: 支払い方法（デビットカード・現金など）の登録・編集 */}
       {isPaymentMethodModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <Wallet className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <Wallet className="w-5 h-5 text-indigo-600" />
                 {editingPaymentMethodId ? '支払い方法を編集' : '支払い方法を追加'}
               </h3>
               <button
                 onClick={handleCloseExtraPaymentMethodModal}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4230,23 +4057,23 @@ export default function App() {
 
             <form onSubmit={handleSavePaymentMethod} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">名称</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">名称</label>
                 <input
                   type="text"
                   required
                   placeholder="例: 住信SBIネット銀行デビット"
                   value={newPaymentMethod.name}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, name: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">種類</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">種類</label>
                 <select
                   value={newPaymentMethod.type}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, type: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 >
                   <option value="debit_card">デビットカード</option>
                   <option value="cash">現金</option>
@@ -4260,7 +4087,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCloseExtraPaymentMethodModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-medium text-sm hover:bg-slate-700/50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
@@ -4275,7 +4102,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeletePaymentMethod(editingPaymentMethodId)}
-                  className="w-full py-2.5 rounded-xl border border-red-900/50 text-red-400 font-medium text-sm hover:bg-red-950/30 transition-colors"
+                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   この支払い方法を削除する
                 </button>
@@ -4288,10 +4115,10 @@ export default function App() {
       {/* 6. 画像読み取り中のローディング */}
       {ocrLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-slate-800 border border-slate-700 rounded-2xl px-8 py-7 shadow-2xl flex flex-col items-center gap-3">
+          <div className="bg-white border border-slate-200 rounded-2xl px-8 py-7 shadow-2xl flex flex-col items-center gap-3">
             <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-slate-200 font-medium">画像を読み取っています…</p>
-            <p className="text-xs text-slate-500">初回は読み取りエンジンのダウンロードのため少し時間がかかります</p>
+            <p className="text-sm text-slate-800 font-medium">画像を読み取っています…</p>
+            <p className="text-xs text-slate-400">初回は読み取りエンジンのダウンロードのため少し時間がかかります</p>
           </div>
         </div>
       )}
@@ -4299,24 +4126,24 @@ export default function App() {
       {/* 7. モーダル: 自動検出できなかった時に、読み取れた生テキストを見せる */}
       {ocrRawText && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-indigo-600" />
                 明細を自動検出できませんでした
               </h3>
               <button
                 onClick={() => setOcrRawText(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               画像からは以下のテキストが読み取れましたが、日付・金額の組み合わせを自動判定できませんでした。
               このままJSONファイルの読み込みをご利用いただくか、下の内容を開発者へ共有してください。
             </p>
-            <pre className="whitespace-pre-wrap break-words bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-300 max-h-64 overflow-y-auto">
+            <pre className="whitespace-pre-wrap break-words bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 max-h-64 overflow-y-auto">
 {ocrRawText}
             </pre>
             <div className="pt-2">
@@ -4335,30 +4162,30 @@ export default function App() {
       {/* 8. モーダル: 画像読み取り結果の確認 */}
       {ocrReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-indigo-600" />
                 読み取り結果を確認
               </h3>
               <button
                 onClick={() => setOcrReview(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+            <p className="text-xs text-amber-700 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
               画像から自動で読み取った内容です。日付・金額が正しいか確認してから追加してください。
             </p>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">追加先のカード</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">追加先のカード</label>
               <select
                 value={ocrReview.cardId}
                 onChange={(e) => setOcrReview({ ...ocrReview, cardId: e.target.value })}
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
               >
                 {cards.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -4367,23 +4194,23 @@ export default function App() {
             </div>
 
             {ocrReview.candidates.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-6">すべての候補を削除しました。</p>
+              <p className="text-sm text-slate-500 text-center py-6">すべての候補を削除しました。</p>
             ) : (
               <div className="space-y-3">
                 {ocrReview.candidates.map((c, idx) => (
-                  <div key={c.id} className="bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 space-y-2">
+                  <div key={c.id} className="bg-slate-100 border border-slate-200 rounded-xl p-3 space-y-2">
                     <div className="grid grid-cols-2 gap-2">
                       <input
                         type="date"
                         value={c.date}
                         onChange={(e) => updateOcrCandidate(idx, { date: e.target.value })}
-                        className="w-full min-w-0 appearance-none bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-indigo-500"
+                        className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
                       />
                       <input
                         type="number"
                         value={c.amount}
                         onChange={(e) => updateOcrCandidate(idx, { amount: e.target.value })}
-                        className="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 text-xs font-mono focus:outline-none focus:border-indigo-500"
+                        className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs font-mono focus:outline-none focus:border-indigo-500"
                       />
                     </div>
                     <div className="flex items-center gap-2">
@@ -4392,12 +4219,12 @@ export default function App() {
                         value={c.memo}
                         onChange={(e) => updateOcrCandidate(idx, { memo: e.target.value })}
                         placeholder="メモ"
-                        className="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
                       />
                       <button
                         type="button"
                         onClick={() => removeOcrCandidate(idx)}
-                        className="flex-none p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-700 rounded-lg"
+                        className="flex-none p-1.5 text-slate-500 hover:text-red-600 hover:bg-slate-200 rounded-lg"
                         title="この候補を削除"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -4406,7 +4233,7 @@ export default function App() {
                     <select
                       value={c.category}
                       onChange={(e) => updateOcrCandidate(idx, { category: e.target.value })}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-indigo-500"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
                     >
                       {CATEGORIES.map((cat) => (
                         <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -4421,7 +4248,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setOcrReview(null)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-medium text-sm hover:bg-slate-700/50"
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
               >
                 キャンセル
               </button>
@@ -4441,43 +4268,43 @@ export default function App() {
       {/* 9. モーダル: 確認待ちの利用通知（Gmail自動取込みが確信を持てなかったもの） */}
       {isPendingReviewOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <Inbox className="w-5 h-5 text-amber-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <Inbox className="w-5 h-5 text-amber-600" />
                 確認待ち（{pendingImports.length}件）
               </h3>
               <button
                 onClick={() => setIsPendingReviewOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+            <p className="text-xs text-amber-700 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
               Gmail自動取込みが「利用通知かどうか」「どのカードの明細か」を確信できなかったメールです。
               内容を確認して、登録するか無視するか選んでください。
             </p>
 
             {pendingImports.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-6">確認待ちはありません。</p>
+              <p className="text-sm text-slate-500 text-center py-6">確認待ちはありません。</p>
             ) : (
               <div className="space-y-3">
                 {pendingImports.map((item) => (
-                  <div key={item.id} className="bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 space-y-2">
+                  <div key={item.id} className="bg-slate-100 border border-slate-200 rounded-xl p-3 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-white truncate">{item.merchant || item.issuerNameGuess || '(店舗不明)'}</p>
-                        <p className="text-xs text-slate-400 truncate" title={item.subject}>{item.subject}</p>
-                        <p className="text-[11px] text-slate-500 truncate" title={item.from}>差出人: {item.from || '不明'}</p>
+                        <p className="text-sm font-medium text-slate-900 truncate">{item.merchant || item.issuerNameGuess || '(店舗不明)'}</p>
+                        <p className="text-xs text-slate-500 truncate" title={item.subject}>{item.subject}</p>
+                        <p className="text-[11px] text-slate-400 truncate" title={item.from}>差出人: {item.from || '不明'}</p>
                       </div>
                       {item.amount ? (
-                        <span className={`flex-none text-sm font-mono font-bold ${item.amount < 0 ? 'text-emerald-400' : 'text-white'}`}>{formatSignedYen(item.amount)}</span>
+                        <span className={`flex-none text-sm font-mono font-bold ${item.amount < 0 ? 'text-emerald-600' : 'text-slate-900'}`}>{formatSignedYen(item.amount)}</span>
                       ) : null}
                     </div>
 
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
                       <span>利用日: {item.date || '不明'}</span>
                       <span>
                         推定される支払い方法: {item.issuerNameGuess || '不明'}
@@ -4485,7 +4312,7 @@ export default function App() {
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-300 bg-slate-800/80 border border-slate-700/50 rounded-lg px-2 py-1.5">
+                    <p className="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-2 py-1.5">
                       判定理由: {item.reason || '不明'}
                     </p>
 
@@ -4499,7 +4326,7 @@ export default function App() {
                           <select
                             value={choice.paymentMethodId}
                             onChange={(e) => setChoice({ paymentMethodId: e.target.value })}
-                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-indigo-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
                           >
                             {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                               <option key={m.id} value={m.id}>{m.name}</option>
@@ -4510,7 +4337,7 @@ export default function App() {
                             <select
                               value={choice.cardId || cards[0]?.id || ''}
                               onChange={(e) => setChoice({ cardId: e.target.value })}
-                              className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-indigo-500"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
                             >
                               {cards.map((c) => (
                                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -4531,7 +4358,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenAddCardFromPending(item)}
-                                className="flex-1 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-700/50 text-slate-300 text-xs font-medium"
+                                className="flex-1 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium"
                               >
                                 新しいカードを追加
                               </button>
@@ -4539,7 +4366,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => handleIgnorePendingImport(item)}
-                              className="flex-1 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-700/50 text-slate-400 hover:text-red-400 text-xs font-medium"
+                              className="flex-1 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-red-600 text-xs font-medium"
                             >
                               無視する
                             </button>
@@ -4558,15 +4385,15 @@ export default function App() {
       {/* 10. モーダル: カテゴリ別支出の詳細（月間/年間分析のカテゴリ行タップで開く） */}
       {isCategoryDrilldownOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 {(() => {
                   const cat = CATEGORIES.find((c) => c.id === analysisCategoryId) || CATEGORIES[0];
                   const IconComponent = cat.icon;
                   return (
                     <>
-                      <IconComponent className="w-5 h-5 text-indigo-400" />
+                      <IconComponent className="w-5 h-5 text-indigo-600" />
                       {cat.name}の推移
                     </>
                   );
@@ -4576,7 +4403,7 @@ export default function App() {
                 onClick={() => {
                   setIsCategoryDrilldownOpen(false);
                 }}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4586,20 +4413,20 @@ export default function App() {
                 見るため不要。月別/年別はここで切り替えさせず、開いた元画面のanalysisMode
                 をそのまま引き継ぐ） */}
             {analysisMode !== 'yearly' && (
-              <div className="flex items-center justify-between bg-slate-900/70 border border-slate-700/50 rounded-2xl px-1.5 py-1.5 w-full max-w-[160px]">
+              <div className="flex items-center justify-between bg-slate-100 border border-slate-200 rounded-2xl px-1.5 py-1.5 w-full max-w-[160px]">
                 <button
                   type="button"
                   onClick={() => setAnalysisYear((y) => y - 1)}
-                  className="shrink-0 p-1.5 rounded-lg hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                  className="shrink-0 p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
                   title="前年"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-sm font-bold text-white px-2">{analysisYear}年</span>
+                <span className="text-sm font-bold text-slate-900 px-2">{analysisYear}年</span>
                 <button
                   type="button"
                   onClick={() => setAnalysisYear((y) => y + 1)}
-                  className="shrink-0 p-1.5 rounded-lg hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                  className="shrink-0 p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
                   title="翌年"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -4612,53 +4439,53 @@ export default function App() {
               {(() => {
                 const cat = CATEGORIES.find((c) => c.id === analysisCategoryId) || CATEGORIES[0];
                 const IconComponent = cat.icon;
-                return <IconComponent className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-400" />;
+                return <IconComponent className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-600" />;
               })()}
               <select
                 value={analysisCategoryId || CATEGORIES[0]?.id || ''}
                 onChange={(e) => setAnalysisCategoryId(e.target.value)}
-                className="w-full appearance-none bg-slate-900/70 border border-slate-700/60 rounded-xl pl-10 pr-9 py-2.5 text-sm font-medium text-slate-200 focus:outline-none focus:border-indigo-500"
+                className="w-full appearance-none bg-slate-100 border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-500"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             </div>
 
             {/* サマリー（グラフ自体の見出し数字と重複しないよう、月別は「年合計」、
                 年別は「最新年」をヘッドラインにする） */}
             {categoryPeriodSummary && (
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-4">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{categoryPeriodSummary.headlineLabel}</p>
-                  <div className="mt-2 text-xl font-extrabold text-white">¥{categoryPeriodSummary.headline.toLocaleString()}</div>
+                <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{categoryPeriodSummary.headlineLabel}</p>
+                  <div className="mt-2 text-xl font-extrabold text-slate-900">¥{categoryPeriodSummary.headline.toLocaleString()}</div>
                 </div>
-                <div className="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-4">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     {analysisMode === 'yearly' ? '年平均' : '月平均'}
                   </p>
-                  <div className="mt-2 text-xl font-extrabold text-white">¥{Math.round(categoryPeriodSummary.average).toLocaleString()}</div>
+                  <div className="mt-2 text-xl font-extrabold text-slate-900">¥{Math.round(categoryPeriodSummary.average).toLocaleString()}</div>
                 </div>
                 {categoryPeriodSummary.showMax && (
-                  <div className="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-4 col-span-2">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4 col-span-2">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                       {analysisMode === 'yearly' ? '最も支出が多かった年' : '最も支出が多かった月'}
                     </p>
                     {categoryPeriodSummary.max ? (
                       <div className="mt-2 flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-white">{categoryPeriodSummary.max.fullLabel}</span>
-                        <span className="text-indigo-400 font-semibold">¥{categoryPeriodSummary.max.value.toLocaleString()}</span>
+                        <span className="text-lg font-bold text-slate-900">{categoryPeriodSummary.max.fullLabel}</span>
+                        <span className="text-indigo-600 font-semibold">¥{categoryPeriodSummary.max.value.toLocaleString()}</span>
                       </div>
                     ) : (
-                      <p className="mt-2 text-slate-500 text-sm">データがありません</p>
+                      <p className="mt-2 text-slate-400 text-sm">データがありません</p>
                     )}
                   </div>
                 )}
               </div>
             )}
 
-            <div className="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-4">
+            <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4">
               <TrendChart series={categoryPeriodSeries} />
             </div>
           </div>
@@ -4668,34 +4495,34 @@ export default function App() {
       {/* 11. モーダル: アカウント（クラウド同期） */}
       {isAccountModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
-              <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                <Cloud className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <Cloud className="w-5 h-5 text-indigo-600" />
                 アカウント・同期
               </h3>
               <button
                 onClick={() => setIsAccountModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-slate-500">
               {authUser.isAnonymous
                 ? 'この端末専用のデータです（未ログイン）。他の端末と同期するには、下でメールアドレスを設定してください。'
                 : `ログイン中: ${authUser.email}`}
             </div>
 
-            <div className="bg-slate-900/50 border border-slate-700/40 rounded-xl p-3 space-y-1">
-              <div className="text-[10px] text-slate-500 font-semibold">アカウントID</div>
-              <code className="block text-xs font-mono text-slate-300 break-all select-all">{authUser.uid}</code>
+            <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 space-y-1">
+              <div className="text-[10px] text-slate-400 font-semibold">アカウントID</div>
+              <code className="block text-xs font-mono text-slate-600 break-all select-all">{authUser.uid}</code>
             </div>
 
             {gmailImportStatus && (
-              <div className="bg-slate-900/50 border border-slate-700/40 rounded-xl p-3 space-y-1.5">
-                <div className="text-[10px] text-slate-500 font-semibold">Gmail自動取り込み</div>
+              <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                <div className="text-[10px] text-slate-400 font-semibold">Gmail自動取り込み</div>
                 {(() => {
                   const lastCheckedAt = gmailImportStatus.lastCheckedAt ? new Date(gmailImportStatus.lastCheckedAt) : null;
                   const minutesAgo = lastCheckedAt ? Math.round((Date.now() - lastCheckedAt.getTime()) / 60000) : null;
@@ -4705,18 +4532,18 @@ export default function App() {
                     <>
                       <div className="flex items-center gap-1.5 text-xs">
                         <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-                        <span className="text-slate-300">
+                        <span className="text-slate-600">
                           {stale ? '止まっている可能性があります' : gmailImportStatus.ok === false ? 'エラーが発生しています' : '正常に動作中'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-400">
                         最終確認: {lastCheckedAt
                           ? `${lastCheckedAt.getMonth() + 1}/${lastCheckedAt.getDate()} ${String(lastCheckedAt.getHours()).padStart(2, '0')}:${String(lastCheckedAt.getMinutes()).padStart(2, '0')}（${minutesAgo}分前）`
                           : '不明'}
                         {' '}・ 前回の取り込み件数: {gmailImportStatus.importedLastRun ?? 0}件
                       </p>
                       {gmailImportStatus.error && (
-                        <p className="text-[11px] text-red-400 break-all">{gmailImportStatus.error}</p>
+                        <p className="text-[11px] text-red-600 break-all">{gmailImportStatus.error}</p>
                       )}
                     </>
                   );
@@ -4725,8 +4552,8 @@ export default function App() {
             )}
 
             {authUser.isAnonymous ? (
-              <form onSubmit={handleLinkEmailAccount} className="space-y-2 pt-2 border-t border-slate-700">
-                <p className="text-[11px] text-slate-400">
+              <form onSubmit={handleLinkEmailAccount} className="space-y-2 pt-2 border-t border-slate-200">
+                <p className="text-[11px] text-slate-500">
                   メールアドレスとパスワードを設定すると、他の端末（スマホなど）からも同じデータにログインできるようになります。
                 </p>
                 <input
@@ -4734,16 +4561,16 @@ export default function App() {
                   placeholder="メールアドレス"
                   value={linkEmail}
                   onChange={(e) => setLinkEmail(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
                 <input
                   type="password"
                   placeholder="パスワード（6文字以上）"
                   value={linkPassword}
                   onChange={(e) => setLinkPassword(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
                 />
-                {linkError && <p className="text-xs text-red-400">{linkError}</p>}
+                {linkError && <p className="text-xs text-red-600">{linkError}</p>}
                 <button
                   type="submit"
                   disabled={linkBusy}
@@ -4753,11 +4580,11 @@ export default function App() {
                 </button>
               </form>
             ) : (
-              <div className="pt-2 border-t border-slate-700">
+              <div className="pt-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-1.5 border border-slate-700 hover:bg-slate-700/50 text-slate-200 text-xs font-bold py-2.5 rounded-xl"
+                  className="w-full flex items-center justify-center gap-1.5 border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold py-2.5 rounded-xl"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   ログアウト

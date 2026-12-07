@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* iOS Safariのバウンススクロールでドキュメント外(html/body)が見えたときに
-   白が見えてしまわないよう、ルート要素にもダーク背景を明示しておく。 */
+   背景色が透けて見えないよう、ルート要素にもアプリと同じ明るい背景を明示しておく。 */
 html, body {
-  background-color: #0f172a; /* slate-900 */
+  background-color: #f8fafc; /* slate-50 */
 }
