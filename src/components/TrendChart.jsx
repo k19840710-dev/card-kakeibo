@@ -89,7 +89,7 @@ export default function TrendChart({ series }) {
 
   if (!series.length) {
     return (
-      <div className="py-12 text-center text-sm text-slate-500">
+      <div className="py-12 text-center text-sm text-slate-400">
         データがまだありません。利用明細を記録すると、ここに月別の推移が表示されます。
       </div>
     );
@@ -98,10 +98,10 @@ export default function TrendChart({ series }) {
   return (
     <div>
       <div className="mb-3 flex items-baseline gap-2 px-1">
-        <span className="text-2xl font-bold text-white tabular-nums">
+        <span className="text-2xl font-bold text-slate-900 tabular-nums">
           {formatYen(series[shownIndex].value)}
         </span>
-        <span className="text-sm text-slate-400">{series[shownIndex].fullLabel}</span>
+        <span className="text-sm text-slate-500">{series[shownIndex].fullLabel}</span>
       </div>
 
       <div ref={wrapRef} className="overflow-x-auto" onMouseLeave={() => setActiveIndex(null)}>
@@ -119,7 +119,7 @@ export default function TrendChart({ series }) {
             const y = yAt(niceMax * frac);
             return (
               <g key={frac}>
-                <line x1={PAD_LEFT} x2={width - PAD_RIGHT} y1={y} y2={y} stroke="currentColor" strokeWidth="1" className="text-slate-700" />
+                <line x1={PAD_LEFT} x2={width - PAD_RIGHT} y1={y} y2={y} stroke="currentColor" strokeWidth="1" className="text-slate-200" />
                 <text x={PAD_LEFT - 10} y={y + 3} textAnchor="end" className="fill-slate-500 text-[10px] tabular-nums">
                   {formatYen(niceMax * frac)}
                 </text>
@@ -128,12 +128,12 @@ export default function TrendChart({ series }) {
           })}
 
           <path d={areaD} className="fill-indigo-500" opacity="0.14" />
-          <path d={lineD.trim()} fill="none" className="stroke-indigo-400" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={lineD.trim()} fill="none" className="stroke-indigo-500" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
 
           {activeIndex !== null && (
             <line
               x1={xAt(activeIndex)} x2={xAt(activeIndex)} y1={PAD_TOP} y2={baseline}
-              stroke="currentColor" strokeWidth="1" strokeDasharray="2 3" className="text-slate-500"
+              stroke="currentColor" strokeWidth="1" strokeDasharray="2 3" className="text-slate-400"
             />
           )}
 
@@ -152,8 +152,8 @@ export default function TrendChart({ series }) {
               cx={xAt(i)}
               cy={yAt(p.value)}
               r={i === lastIdx ? 5 : i === activeIndex ? 4.5 : 3}
-              className={i === activeIndex || i === lastIdx ? 'fill-indigo-300' : 'fill-indigo-400'}
-              stroke="#0f172a"
+              className={i === activeIndex || i === lastIdx ? 'fill-indigo-400' : 'fill-indigo-500'}
+              stroke="#ffffff"
               strokeWidth="2"
             />
           ))}

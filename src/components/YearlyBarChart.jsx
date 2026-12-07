@@ -32,7 +32,7 @@ function formatYen(n) {
 export default function YearlyBarChart({ series, highlightKey }) {
   if (!series.length) {
     return (
-      <div className="py-12 text-center text-sm text-slate-500">
+      <div className="py-12 text-center text-sm text-slate-400">
         データがまだありません。利用明細を記録すると、ここに年別の比較が表示されます。
       </div>
     );
@@ -55,8 +55,8 @@ export default function YearlyBarChart({ series, highlightKey }) {
   return (
     <div>
       <div className="mb-3 flex items-baseline gap-2 px-1">
-        <span className="text-2xl font-bold text-white tabular-nums">{formatYen(highlighted.value)}</span>
-        <span className="text-sm text-slate-400">{highlighted.fullLabel}</span>
+        <span className="text-2xl font-bold text-slate-900 tabular-nums">{formatYen(highlighted.value)}</span>
+        <span className="text-sm text-slate-500">{highlighted.fullLabel}</span>
       </div>
 
       <div className="overflow-x-auto">
@@ -72,7 +72,7 @@ export default function YearlyBarChart({ series, highlightKey }) {
             const y = yAt(niceMax * frac);
             return (
               <g key={frac}>
-                <line x1={PAD_LEFT} x2={width - PAD_RIGHT} y1={y} y2={y} stroke="currentColor" strokeWidth="1" className="text-slate-700" />
+                <line x1={PAD_LEFT} x2={width - PAD_RIGHT} y1={y} y2={y} stroke="currentColor" strokeWidth="1" className="text-slate-200" />
                 <text x={PAD_LEFT - 10} y={y + 3} textAnchor="end" className="fill-slate-500 text-[10px] tabular-nums">
                   {formatYen(niceMax * frac)}
                 </text>
@@ -91,7 +91,7 @@ export default function YearlyBarChart({ series, highlightKey }) {
                 width={barW}
                 height={h}
                 rx={4}
-                className={isActive ? 'fill-indigo-400' : 'fill-slate-600'}
+                className={isActive ? 'fill-indigo-500' : 'fill-slate-300'}
               />
             );
           })}
