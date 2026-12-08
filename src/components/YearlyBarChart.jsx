@@ -91,7 +91,7 @@ export default function YearlyBarChart({ series, highlightKey }) {
                 width={barW}
                 height={h}
                 rx={4}
-                className={isActive ? 'fill-indigo-500' : 'fill-slate-300'}
+                className={isActive ? 'fill-slate-900' : 'fill-slate-300'}
               />
             );
           })}

@@ -127,8 +127,8 @@ export default function TrendChart({ series }) {
             );
           })}
 
-          <path d={areaD} className="fill-indigo-500" opacity="0.14" />
-          <path d={lineD.trim()} fill="none" className="stroke-indigo-500" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={areaD} className="fill-slate-900" opacity="0.14" />
+          <path d={lineD.trim()} fill="none" className="stroke-slate-900" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
 
           {activeIndex !== null && (
             <line
@@ -152,7 +152,7 @@ export default function TrendChart({ series }) {
               cx={xAt(i)}
               cy={yAt(p.value)}
               r={i === lastIdx ? 5 : i === activeIndex ? 4.5 : 3}
-              className={i === activeIndex || i === lastIdx ? 'fill-indigo-400' : 'fill-indigo-500'}
+              className={i === activeIndex || i === lastIdx ? 'fill-slate-400' : 'fill-slate-900'}
               stroke="#ffffff"
               strokeWidth="2"
             />
