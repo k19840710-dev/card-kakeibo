@@ -145,19 +145,19 @@ const CARD_THEMES = {
 
 // カテゴリ定義
 const CATEGORIES = [
-  { id: 'food', name: '食費', icon: Utensils, color: 'bg-amber-500 text-amber-500' },
-  { id: 'daily', name: '日用品', icon: Package, color: 'bg-lime-500 text-lime-500' },
-  { id: 'procurement', name: '仕入れ', icon: Boxes, color: 'bg-indigo-500 text-indigo-500' },
-  { id: 'beauty', name: '美容', icon: Sparkles, color: 'bg-rose-500 text-rose-500' },
-  { id: 'social', name: '交際費', icon: Users, color: 'bg-orange-500 text-orange-500' },
-  { id: 'entertainment', name: '娯楽・趣味', icon: Tv, color: 'bg-pink-500 text-pink-500' },
-  { id: 'manga', name: '漫画', icon: BookOpen, color: 'bg-fuchsia-500 text-fuchsia-500' },
-  { id: 'transport', name: '交通費', icon: Car, color: 'bg-emerald-500 text-emerald-500' },
-  { id: 'travel', name: '旅行', icon: Plane, color: 'bg-sky-500 text-sky-500' },
-  { id: 'communication', name: '通信費', icon: Smartphone, color: 'bg-violet-500 text-violet-500' },
-  { id: 'subscription', name: 'サブスク', icon: Repeat, color: 'bg-cyan-500 text-cyan-500' },
-  { id: 'investment', name: '投資', icon: TrendingUp, color: 'bg-teal-500 text-teal-500' },
-  { id: 'other', name: 'その他', icon: HelpCircle, color: 'bg-gray-500 text-gray-500' },
+  { id: 'food', name: '食費', icon: Utensils, color: 'bg-amber-600 text-amber-600' },
+  { id: 'daily', name: '日用品', icon: Package, color: 'bg-lime-600 text-lime-600' },
+  { id: 'procurement', name: '仕入れ', icon: Boxes, color: 'bg-indigo-600 text-indigo-600' },
+  { id: 'beauty', name: '美容', icon: Sparkles, color: 'bg-rose-600 text-rose-600' },
+  { id: 'social', name: '交際費', icon: Users, color: 'bg-orange-600 text-orange-600' },
+  { id: 'entertainment', name: '娯楽・趣味', icon: Tv, color: 'bg-pink-600 text-pink-600' },
+  { id: 'manga', name: '漫画', icon: BookOpen, color: 'bg-fuchsia-600 text-fuchsia-600' },
+  { id: 'transport', name: '交通費', icon: Car, color: 'bg-emerald-600 text-emerald-600' },
+  { id: 'travel', name: '旅行', icon: Plane, color: 'bg-sky-600 text-sky-600' },
+  { id: 'communication', name: '通信費', icon: Smartphone, color: 'bg-violet-600 text-violet-600' },
+  { id: 'subscription', name: 'サブスク', icon: Repeat, color: 'bg-cyan-600 text-cyan-600' },
+  { id: 'investment', name: '投資', icon: TrendingUp, color: 'bg-teal-600 text-teal-600' },
+  { id: 'other', name: 'その他', icon: HelpCircle, color: 'bg-gray-600 text-gray-600' },
 ];
 
 // カテゴリの色定義（例: 'bg-amber-500 text-amber-500'）から色名（'amber'）だけ取り出す。
