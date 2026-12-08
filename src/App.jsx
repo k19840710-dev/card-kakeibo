@@ -726,7 +726,7 @@ function PeriodNavigator({ label, onPrev, onNext, prevTitle, nextTitle }) {
         </button>
 
         <div className="flex items-center space-x-2">
-          <Calendar className="w-5 h-5 text-indigo-600" />
+          <Calendar className="w-5 h-5 text-slate-900" />
           <span className="text-lg font-bold tracking-wide text-slate-900">{label}</span>
         </div>
 
@@ -2275,7 +2275,7 @@ export default function App() {
   if (authUser === undefined) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-slate-900 animate-spin" />
       </div>
     );
   }
@@ -2286,7 +2286,7 @@ export default function App() {
       <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4">
         <div className="max-w-sm w-full bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-5">
           <div className="text-center space-y-1">
-            <div className="inline-flex p-2.5 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-xl shadow-lg shadow-indigo-500/20">
+            <div className="inline-flex p-2.5 bg-slate-900 rounded-xl shadow-lg shadow-slate-900/20">
               <CreditCard className="w-6 h-6 text-white" />
             </div>
             <h1 className="font-bold text-base text-slate-900 mt-2">CardManager Pro</h1>
@@ -2300,20 +2300,20 @@ export default function App() {
               placeholder="メールアドレス"
               value={gateEmail}
               onChange={(e) => setGateEmail(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
             />
             <input
               type="password"
               placeholder="パスワード"
               value={gatePassword}
               onChange={(e) => setGatePassword(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
             />
             {gateError && <p className="text-xs text-red-600">{gateError}</p>}
             <button
               type="submit"
               disabled={gateBusy}
-              className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold py-2.5 rounded-xl text-sm transition-colors"
+              className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold py-2.5 rounded-xl text-sm transition-colors"
             >
               ログイン
             </button>
@@ -2338,18 +2338,18 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased selection:bg-slate-900 selection:text-white">
 
       {/* 1. トップヘッダー */}
       <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 py-3 sm:px-8 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-xl shadow-lg shadow-indigo-500/20">
+            <div className="p-2 bg-slate-900 rounded-xl shadow-lg shadow-slate-900/20">
               <CreditCard className="w-6 h-6 text-white" />
             </div>
             <div>
               <h1 className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 flex items-center gap-2">
-                CardManager <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600 font-medium">Pro</span>
+                CardManager <span className="text-xs px-2 py-0.5 rounded-full bg-slate-900/10 text-slate-900 font-medium">Pro</span>
               </h1>
               <p className="text-xs text-slate-500 hidden sm:block">クレジットカード利用額・月別管理</p>
             </div>
@@ -2376,7 +2376,7 @@ export default function App() {
                 resetNewTxForm();
                 setIsAddTransactionOpen(true);
               }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition-all duration-200 shadow-lg shadow-indigo-600/30 active:scale-95 whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm transition-all duration-200 shadow-lg shadow-slate-900/30 active:scale-95 whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>記録</span>
@@ -2421,7 +2421,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('dashboard')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'dashboard' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+              activeTab === 'dashboard' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <PieChart className="w-4 h-4 shrink-0" />
@@ -2430,7 +2430,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('transactions')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'transactions' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+              activeTab === 'transactions' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <List className="w-4 h-4 shrink-0" />
@@ -2439,7 +2439,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('calendar')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'calendar' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+              activeTab === 'calendar' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <Calendar className="w-4 h-4 shrink-0" />
@@ -2448,7 +2448,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('analysis')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'analysis' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+              activeTab === 'analysis' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <BarChart3 className="w-4 h-4 shrink-0" />
@@ -2457,7 +2457,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab('cards')}
             className={`min-w-0 sm:flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'cards' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+              activeTab === 'cards' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <Wallet className="w-4 h-4 shrink-0" />
@@ -2470,9 +2470,9 @@ export default function App() {
           <div className="space-y-4 animate-fadeIn">
 
             {/* ① 今月の支出（最重要。先月比を添えて最も大きく表示） */}
-            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-2xl p-4 shadow-sm">
+            <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4 shadow-sm">
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-2">
-                <Wallet className="w-4 h-4 text-indigo-500" />
+                <Wallet className="w-4 h-4 text-slate-900" />
                 今月の支出
               </h2>
               <div className="text-4xl sm:text-5xl font-extrabold text-slate-900">
@@ -2495,13 +2495,13 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-indigo-600" />
+                  <Calendar className="w-4 h-4 text-slate-900" />
                   支払予定（クレジットカード）
                 </h2>
                 {upcomingPaymentDays.length > 3 && (
                   <button
                     onClick={() => setActiveTab('cards')}
-                    className="text-xs text-indigo-600 hover:text-indigo-500 font-medium shrink-0"
+                    className="text-xs text-slate-900 hover:text-slate-700 font-medium shrink-0"
                   >
                     すべて見る
                   </button>
@@ -2543,7 +2543,7 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-indigo-600" />
+                  <TrendingUp className="w-4 h-4 text-slate-900" />
                   月別支出推移
                 </h2>
                 <div className="flex items-center gap-2 flex-wrap w-full">
@@ -2551,7 +2551,7 @@ export default function App() {
                     <button
                       onClick={() => setTrendMode('total')}
                       className={`flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                        trendMode === 'total' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
+                        trendMode === 'total' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
                       全体
@@ -2559,7 +2559,7 @@ export default function App() {
                     <button
                       onClick={() => setTrendMode('paymentMethod')}
                       className={`flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                        trendMode === 'paymentMethod' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
+                        trendMode === 'paymentMethod' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
                       支払い方法別
@@ -2567,7 +2567,7 @@ export default function App() {
                     <button
                       onClick={() => setTrendMode('category')}
                       className={`flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                        trendMode === 'category' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
+                        trendMode === 'category' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
                       カテゴリ別
@@ -2577,7 +2577,7 @@ export default function App() {
                     <select
                       value={trendPaymentMethodId || paymentMethods[0]?.id || ''}
                       onChange={(e) => setTrendPaymentMethodId(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-lg text-xs px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-lg text-xs px-2.5 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                     >
                       {paymentMethods.map((m) => (
                         <option key={m.id} value={m.id}>{m.name}</option>
@@ -2588,7 +2588,7 @@ export default function App() {
                     <select
                       value={trendCategoryId || CATEGORIES[0]?.id || ''}
                       onChange={(e) => setTrendCategoryId(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-lg text-xs px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-lg text-xs px-2.5 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c.id} value={c.id}>{c.name}</option>
@@ -2604,14 +2604,14 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-indigo-600" />
+                  <Tag className="w-4 h-4 text-slate-900" />
                   カテゴリ別支出
                 </h2>
                 <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
                   <button
                     onClick={() => setCategoryViewMode('list')}
                     className={`w-20 text-center whitespace-nowrap py-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
-                      categoryViewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
+                      categoryViewMode === 'list' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
                     リスト
@@ -2619,7 +2619,7 @@ export default function App() {
                   <button
                     onClick={() => setCategoryViewMode('donut')}
                     className={`w-20 text-center whitespace-nowrap py-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
-                      categoryViewMode === 'donut' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'
+                      categoryViewMode === 'donut' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
                     円グラフ
@@ -2669,7 +2669,7 @@ export default function App() {
             {/* ⑤ 支払い方法別 */}
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <h2 className="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-indigo-600" />
+                <Wallet className="w-4 h-4 text-slate-900" />
                 支払い方法別
               </h2>
               {paymentMethodMonthlyStats.length === 0 ? (
@@ -2687,7 +2687,7 @@ export default function App() {
                       </div>
                       <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+                          className="h-full rounded-full bg-slate-900 transition-all duration-500"
                           style={{ width: `${pm.percentage}%` }}
                         />
                       </div>
@@ -2701,12 +2701,12 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-indigo-600" />
+                  <CreditCard className="w-4 h-4 text-slate-900" />
                   カード利用状況
                 </h2>
                 <button
                   onClick={() => setActiveTab('cards')}
-                  className="text-xs text-indigo-600 hover:text-indigo-500 font-medium flex items-center gap-0.5"
+                  className="text-xs text-slate-900 hover:text-slate-700 font-medium flex items-center gap-0.5"
                 >
                   カード管理を見る <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -2750,7 +2750,7 @@ export default function App() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="店舗名・メモで検索"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl text-sm pl-9 pr-3 py-2.5 text-slate-800 focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl text-sm pl-9 pr-3 py-2.5 text-slate-800 focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <button
@@ -2758,7 +2758,7 @@ export default function App() {
                   onClick={() => setIsFilterOpen((open) => !open)}
                   className={`shrink-0 p-2.5 rounded-xl border transition-colors ${
                     isFilterOpen || hasActiveTransactionFilter
-                      ? 'bg-indigo-600 border-indigo-600 text-white'
+                      ? 'bg-slate-900 border-slate-900 text-white'
                       : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                   }`}
                   title="絞り込み"
@@ -2773,7 +2773,7 @@ export default function App() {
                     <select
                       value={filterPaymentMethodId}
                       onChange={(e) => setFilterPaymentMethodId(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                     >
                       <option value="all">すべての支払い方法</option>
                       {paymentMethods.map((m) => (
@@ -2784,7 +2784,7 @@ export default function App() {
                     <select
                       value={filterCardId}
                       onChange={(e) => setFilterCardId(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                     >
                       <option value="all">すべてのカード</option>
                       {cards.map((c) => (
@@ -2795,7 +2795,7 @@ export default function App() {
                     <select
                       value={filterCategory}
                       onChange={(e) => setFilterCategory(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                      className="bg-slate-50 border border-slate-200 rounded-xl text-sm px-3 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                     >
                       <option value="all">すべてのカテゴリ</option>
                       {CATEGORIES.map((cat) => (
@@ -2811,14 +2811,14 @@ export default function App() {
                         type="date"
                         value={filterDateFrom}
                         onChange={(e) => setFilterDateFrom(e.target.value)}
-                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                       />
                       <span className="text-slate-400 text-xs shrink-0">〜</span>
                       <input
                         type="date"
                         value={filterDateTo}
                         onChange={(e) => setFilterDateTo(e.target.value)}
-                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                       />
                     </div>
                   </div>
@@ -2831,7 +2831,7 @@ export default function App() {
                         value={filterAmountMin}
                         onChange={(e) => setFilterAmountMin(e.target.value)}
                         placeholder="最小金額"
-                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                       />
                       <span className="text-slate-400 text-xs shrink-0">〜</span>
                       <input
@@ -2839,7 +2839,7 @@ export default function App() {
                         value={filterAmountMax}
                         onChange={(e) => setFilterAmountMax(e.target.value)}
                         placeholder="最大金額"
-                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-indigo-500"
+                        className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl text-sm px-2.5 py-2 text-slate-800 focus:outline-none focus:border-slate-900"
                       />
                     </div>
                   </div>
@@ -2957,7 +2957,7 @@ export default function App() {
           <div className="space-y-6 animate-fadeIn">
             <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
               <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-indigo-600" />
+                <Calendar className="w-5 h-5 text-slate-900" />
                 支出カレンダー（{formattedMonth}）
               </h2>
 
@@ -2979,9 +2979,9 @@ export default function App() {
                       const heat = ratio >= 0.8
                         ? 'bg-amber-500/20 border-amber-500/40'
                         : ratio >= 0.4
-                          ? 'bg-indigo-100 border-indigo-200'
+                          ? 'bg-slate-900/10 border-slate-300'
                           : ratio > 0
-                            ? 'bg-indigo-50 border-indigo-200'
+                            ? 'bg-slate-900/5 border-slate-300'
                             : 'border-transparent hover:bg-slate-100';
                       return (
                         <button
@@ -2989,7 +2989,7 @@ export default function App() {
                           type="button"
                           onClick={() => setSelectedCalendarDate(cell.dateKey)}
                           className={`aspect-square rounded-lg border p-0.5 flex flex-col items-center justify-center gap-0.5 transition-colors ${heat} ${
-                            isSelected ? 'ring-2 ring-indigo-500' : ''
+                            isSelected ? 'ring-2 ring-slate-900' : ''
                           }`}
                         >
                           <span className="text-[11px] sm:text-xs font-semibold text-slate-800">{cell.day}</span>
@@ -3065,7 +3065,7 @@ export default function App() {
                   key={id}
                   onClick={() => setAnalysisMode(id)}
                   className={`py-2 px-3 rounded-xl text-sm font-medium text-center transition-all ${
-                    analysisMode === id ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+                    analysisMode === id ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {label}
@@ -3094,7 +3094,7 @@ export default function App() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                   <h3 className="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-indigo-600" />
+                    <Tag className="w-4 h-4 text-slate-900" />
                     カテゴリ別
                   </h3>
                   {totalMonthlyAmount === 0 ? (
@@ -3147,7 +3147,7 @@ export default function App() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                   <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <Wallet className="w-4 h-4 text-indigo-600" />
+                    <Wallet className="w-4 h-4 text-slate-900" />
                     支払い方法別
                   </h3>
                   {paymentMethodMonthlyStats.length === 0 ? (
@@ -3183,7 +3183,7 @@ export default function App() {
                     {topSpendingMonth ? (
                       <div className="mt-2">
                         <div className="text-lg font-bold text-slate-900">{topSpendingMonth.xLabel}</div>
-                        <div className="text-indigo-600 font-semibold mt-0.5">¥{topSpendingMonth.value.toLocaleString()}</div>
+                        <div className="text-slate-900 font-semibold mt-0.5">¥{topSpendingMonth.value.toLocaleString()}</div>
                       </div>
                     ) : (
                       <p className="mt-2 text-slate-400 text-sm">データがありません</p>
@@ -3193,7 +3193,7 @@ export default function App() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                   <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-indigo-600" />
+                    <TrendingUp className="w-4 h-4 text-slate-900" />
                     年別比較
                   </h3>
                   <YearlyBarChart series={yearlyComparisonSeries} highlightKey={String(analysisYear)} />
@@ -3201,7 +3201,7 @@ export default function App() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                   <h3 className="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-indigo-600" />
+                    <Tag className="w-4 h-4 text-slate-900" />
                     カテゴリ別
                   </h3>
                   {yearlyTotal === 0 ? (
@@ -3244,7 +3244,7 @@ export default function App() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                   <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <Wallet className="w-4 h-4 text-indigo-600" />
+                    <Wallet className="w-4 h-4 text-slate-900" />
                     支払い方法別
                   </h3>
                   {yearlyTotal === 0 ? (
@@ -3282,7 +3282,7 @@ export default function App() {
                     resetNewCardForm();
                     setIsAddCardOpen(true);
                   }}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 shadow-lg shadow-indigo-600/30 transition-all"
+                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 shadow-lg shadow-slate-900/30 transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span>新規カード追加</span>
@@ -3320,7 +3320,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handleOpenEditCard(card)}
-                          className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-200 rounded-xl transition-colors"
+                          className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-200 rounded-xl transition-colors"
                           title="カード情報を編集"
                         >
                           <Pencil className="w-4 h-4" />
@@ -3350,7 +3350,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => toggleCardExpanded(card.id)}
-                        className="text-xs text-indigo-600 hover:text-indigo-500 font-medium"
+                        className="text-xs text-slate-900 hover:text-slate-700 font-medium"
                       >
                         詳細を見る（引落口座・年間累計など）
                       </button>
@@ -3398,7 +3398,7 @@ export default function App() {
                 </div>
                 <button
                   onClick={handleOpenAddPaymentMethod}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 shadow-lg shadow-indigo-600/30 transition-all shrink-0"
+                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 shadow-lg shadow-slate-900/30 transition-all shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>追加</span>
@@ -3420,7 +3420,7 @@ export default function App() {
                         className="py-3 flex items-center justify-between gap-3 -mx-5 px-5 cursor-pointer hover:bg-slate-100 transition-colors"
                       >
                         <div className="flex items-center space-x-3 min-w-0">
-                          <div className="p-2.5 rounded-xl bg-slate-200 text-indigo-600 shrink-0">
+                          <div className="p-2.5 rounded-xl bg-slate-200 text-slate-900 shrink-0">
                             <Wallet className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
@@ -3446,7 +3446,7 @@ export default function App() {
                 </div>
                 <button
                   onClick={handleOpenAddRecurring}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 shadow-lg shadow-indigo-600/30 transition-all shrink-0"
+                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 shadow-lg shadow-slate-900/30 transition-all shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>追加</span>
@@ -3558,7 +3558,7 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab(id)}
               className={`flex flex-col items-center justify-center gap-0.5 py-2 min-w-0 min-h-[50px] transition-colors ${
-                activeTab === id ? 'text-indigo-600' : 'text-slate-400'
+                activeTab === id ? 'text-slate-900' : 'text-slate-400'
               }`}
             >
               <Icon className="w-5 h-5 shrink-0" />
@@ -3583,7 +3583,7 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-600" />
+                <Sparkles className="w-5 h-5 text-slate-900" />
                 {editingTxId ? '利用明細の編集' : '利用明細の登録'}
               </h3>
               <button
@@ -3618,7 +3618,7 @@ export default function App() {
                   placeholder="例: 3500"
                   value={newTx.amount}
                   onChange={(e) => setNewTx({ ...newTx, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3628,7 +3628,7 @@ export default function App() {
                 <select
                   value={newTx.paymentMethodId}
                   onChange={(e) => setNewTx({ ...newTx, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3642,7 +3642,7 @@ export default function App() {
                   <select
                     value={newTx.cardId}
                     onChange={(e) => setNewTx({ ...newTx, cardId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -3663,7 +3663,7 @@ export default function App() {
                     required
                     value={newTx.date}
                     onChange={(e) => setNewTx({ ...newTx, date: e.target.value })}
-                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
@@ -3671,7 +3671,7 @@ export default function App() {
                   <select
                     value={newTx.category}
                     onChange={(e) => setNewTx({ ...newTx, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -3688,7 +3688,7 @@ export default function App() {
                   placeholder="例: セブンイレブン、Amazonなど"
                   value={newTx.merchant}
                   onChange={(e) => setNewTx({ ...newTx, merchant: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3700,7 +3700,7 @@ export default function App() {
                   placeholder="例: 誕生日プレゼント"
                   value={newTx.memo}
                   onChange={(e) => setNewTx({ ...newTx, memo: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3714,7 +3714,7 @@ export default function App() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
+                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingTxId ? '更新する' : '保存する'}
                 </button>
@@ -3739,7 +3739,7 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-indigo-600" />
+                <CreditCard className="w-5 h-5 text-slate-900" />
                 {editingCardId ? 'カード情報を編集' : '新しいカードを追加'}
               </h3>
               <button
@@ -3759,7 +3759,7 @@ export default function App() {
                   placeholder="例: 三井住友カード, 楽天ゴールドカード"
                   value={newCard.name}
                   onChange={(e) => setNewCard({ ...newCard, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3768,7 +3768,7 @@ export default function App() {
                 <select
                   value={newCard.brand}
                   onChange={(e) => setNewCard({ ...newCard, brand: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="VISA">VISA</option>
                   <option value="Mastercard">Mastercard</option>
@@ -3786,7 +3786,7 @@ export default function App() {
                   placeholder="1234"
                   value={newCard.last4}
                   onChange={(e) => setNewCard({ ...newCard, last4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-slate-900"
                 />
                 <p className="text-[11px] text-slate-400 mt-1.5">カード番号は下4桁のみ保存されます（フル桁・有効期限・セキュリティコード・名義は保存しません）</p>
               </div>
@@ -3816,7 +3816,7 @@ export default function App() {
                   placeholder="300000"
                   value={newCard.limit}
                   onChange={(e) => setNewCard({ ...newCard, limit: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3828,7 +3828,7 @@ export default function App() {
                     placeholder="例: 末日, 15日"
                     value={newCard.billingDay}
                     onChange={(e) => setNewCard({ ...newCard, billingDay: e.target.value })}
-                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
@@ -3838,7 +3838,7 @@ export default function App() {
                     placeholder="例: 27日, 10日"
                     value={newCard.paymentDay}
                     onChange={(e) => setNewCard({ ...newCard, paymentDay: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
               </div>
@@ -3849,7 +3849,7 @@ export default function App() {
                 <select
                   value={newCard.weekendAdjustment}
                   onChange={(e) => setNewCard({ ...newCard, weekendAdjustment: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="none">調整しない</option>
                   <option value="next">翌営業日にする</option>
@@ -3865,7 +3865,7 @@ export default function App() {
                   placeholder="例: 三井住友銀行"
                   value={newCard.bankAccount}
                   onChange={(e) => setNewCard({ ...newCard, bankAccount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3879,7 +3879,7 @@ export default function App() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
+                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingCardId ? '更新する' : '登録する'}
                 </button>
@@ -3904,7 +3904,7 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <Repeat className="w-5 h-5 text-indigo-600" />
+                <Repeat className="w-5 h-5 text-slate-900" />
                 {editingRecurringId ? '定期支出を編集' : '定期支出を追加'}
               </h3>
               <button
@@ -3924,7 +3924,7 @@ export default function App() {
                   placeholder="例: Netflix、Spotifyなど"
                   value={newRecurring.name}
                   onChange={(e) => setNewRecurring({ ...newRecurring, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3936,7 +3936,7 @@ export default function App() {
                   placeholder="例: 1500"
                   value={newRecurring.amount}
                   onChange={(e) => setNewRecurring({ ...newRecurring, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3945,7 +3945,7 @@ export default function App() {
                 <select
                   value={newRecurring.paymentMethodId}
                   onChange={(e) => setNewRecurring({ ...newRecurring, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3959,7 +3959,7 @@ export default function App() {
                   <select
                     value={newRecurring.cardId}
                     onChange={(e) => setNewRecurring({ ...newRecurring, cardId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -3977,7 +3977,7 @@ export default function App() {
                     placeholder="例: 1, 27, 末日"
                     value={newRecurring.dayOfMonth}
                     onChange={(e) => setNewRecurring({ ...newRecurring, dayOfMonth: e.target.value })}
-                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
@@ -3985,7 +3985,7 @@ export default function App() {
                   <select
                     value={newRecurring.category}
                     onChange={(e) => setNewRecurring({ ...newRecurring, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -4001,7 +4001,7 @@ export default function App() {
                   placeholder="例: 家族プラン"
                   value={newRecurring.memo}
                   onChange={(e) => setNewRecurring({ ...newRecurring, memo: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -4019,7 +4019,7 @@ export default function App() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
+                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingRecurringId ? '更新する' : '登録する'}
                 </button>
@@ -4044,7 +4044,7 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <Wallet className="w-5 h-5 text-indigo-600" />
+                <Wallet className="w-5 h-5 text-slate-900" />
                 {editingPaymentMethodId ? '支払い方法を編集' : '支払い方法を追加'}
               </h3>
               <button
@@ -4064,7 +4064,7 @@ export default function App() {
                   placeholder="例: 住信SBIネット銀行デビット"
                   value={newPaymentMethod.name}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -4073,7 +4073,7 @@ export default function App() {
                 <select
                   value={newPaymentMethod.type}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, type: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="debit_card">デビットカード</option>
                   <option value="cash">現金</option>
@@ -4093,7 +4093,7 @@ export default function App() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
+                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingPaymentMethodId ? '更新する' : '登録する'}
                 </button>
@@ -4116,7 +4116,7 @@ export default function App() {
       {ocrLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
           <div className="bg-white border border-slate-200 rounded-2xl px-8 py-7 shadow-2xl flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
             <p className="text-sm text-slate-800 font-medium">画像を読み取っています…</p>
             <p className="text-xs text-slate-400">初回は読み取りエンジンのダウンロードのため少し時間がかかります</p>
           </div>
@@ -4129,7 +4129,7 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-600" />
+                <Sparkles className="w-5 h-5 text-slate-900" />
                 明細を自動検出できませんでした
               </h3>
               <button
@@ -4150,7 +4150,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setOcrRawText(null)}
-                className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
+                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
               >
                 閉じる
               </button>
@@ -4165,7 +4165,7 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-600" />
+                <Sparkles className="w-5 h-5 text-slate-900" />
                 読み取り結果を確認
               </h3>
               <button
@@ -4185,7 +4185,7 @@ export default function App() {
               <select
                 value={ocrReview.cardId}
                 onChange={(e) => setOcrReview({ ...ocrReview, cardId: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
               >
                 {cards.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -4204,13 +4204,13 @@ export default function App() {
                         type="date"
                         value={c.date}
                         onChange={(e) => updateOcrCandidate(idx, { date: e.target.value })}
-                        className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
+                        className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-slate-900"
                       />
                       <input
                         type="number"
                         value={c.amount}
                         onChange={(e) => updateOcrCandidate(idx, { amount: e.target.value })}
-                        className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs font-mono focus:outline-none focus:border-indigo-500"
+                        className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs font-mono focus:outline-none focus:border-slate-900"
                       />
                     </div>
                     <div className="flex items-center gap-2">
@@ -4219,7 +4219,7 @@ export default function App() {
                         value={c.memo}
                         onChange={(e) => updateOcrCandidate(idx, { memo: e.target.value })}
                         placeholder="メモ"
-                        className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-slate-900"
                       />
                       <button
                         type="button"
@@ -4233,7 +4233,7 @@ export default function App() {
                     <select
                       value={c.category}
                       onChange={(e) => updateOcrCandidate(idx, { category: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-slate-900"
                     >
                       {CATEGORIES.map((cat) => (
                         <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -4256,7 +4256,7 @@ export default function App() {
                 type="button"
                 onClick={handleConfirmOcrImport}
                 disabled={ocrReview.candidates.length === 0}
-                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {ocrReview.candidates.length}件を追加する
               </button>
@@ -4326,7 +4326,7 @@ export default function App() {
                           <select
                             value={choice.paymentMethodId}
                             onChange={(e) => setChoice({ paymentMethodId: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-slate-900"
                           >
                             {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                               <option key={m.id} value={m.id}>{m.name}</option>
@@ -4337,7 +4337,7 @@ export default function App() {
                             <select
                               value={choice.cardId || cards[0]?.id || ''}
                               onChange={(e) => setChoice({ cardId: e.target.value })}
-                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-indigo-500"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 text-xs focus:outline-none focus:border-slate-900"
                             >
                               {cards.map((c) => (
                                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -4348,7 +4348,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleRegisterPending(item)}
-                            className="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium"
+                            className="w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium"
                           >
                             この内容で登録
                           </button>
@@ -4393,7 +4393,7 @@ export default function App() {
                   const IconComponent = cat.icon;
                   return (
                     <>
-                      <IconComponent className="w-5 h-5 text-indigo-600" />
+                      <IconComponent className="w-5 h-5 text-slate-900" />
                       {cat.name}の推移
                     </>
                   );
@@ -4439,12 +4439,12 @@ export default function App() {
               {(() => {
                 const cat = CATEGORIES.find((c) => c.id === analysisCategoryId) || CATEGORIES[0];
                 const IconComponent = cat.icon;
-                return <IconComponent className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-600" />;
+                return <IconComponent className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-900" />;
               })()}
               <select
                 value={analysisCategoryId || CATEGORIES[0]?.id || ''}
                 onChange={(e) => setAnalysisCategoryId(e.target.value)}
-                className="w-full appearance-none bg-slate-100 border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-500"
+                className="w-full appearance-none bg-slate-100 border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-slate-900"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -4475,7 +4475,7 @@ export default function App() {
                     {categoryPeriodSummary.max ? (
                       <div className="mt-2 flex items-baseline gap-2">
                         <span className="text-lg font-bold text-slate-900">{categoryPeriodSummary.max.fullLabel}</span>
-                        <span className="text-indigo-600 font-semibold">¥{categoryPeriodSummary.max.value.toLocaleString()}</span>
+                        <span className="text-slate-900 font-semibold">¥{categoryPeriodSummary.max.value.toLocaleString()}</span>
                       </div>
                     ) : (
                       <p className="mt-2 text-slate-400 text-sm">データがありません</p>
@@ -4498,7 +4498,7 @@ export default function App() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <Cloud className="w-5 h-5 text-indigo-600" />
+                <Cloud className="w-5 h-5 text-slate-900" />
                 アカウント・同期
               </h3>
               <button
@@ -4561,20 +4561,20 @@ export default function App() {
                   placeholder="メールアドレス"
                   value={linkEmail}
                   onChange={(e) => setLinkEmail(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
                 <input
                   type="password"
                   placeholder="パスワード（6文字以上）"
                   value={linkPassword}
                   onChange={(e) => setLinkPassword(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
                 {linkError && <p className="text-xs text-red-600">{linkError}</p>}
                 <button
                   type="submit"
                   disabled={linkBusy}
-                  className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xl"
+                  className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xl"
                 >
                   他の端末からもログインできるようにする
                 </button>
