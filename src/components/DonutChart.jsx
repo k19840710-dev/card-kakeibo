@@ -3,18 +3,19 @@ import React from 'react';
 // Tailwindのカラー名 → 実際の色（SVGのstroke/fillはクラス名を解釈できないため）。
 // CATEGORIESで使っている色名だけカバーしていれば十分。
 const HEX_MAP = {
-  amber: '#f59e0b',
-  lime: '#84cc16',
-  indigo: '#6366f1',
-  rose: '#f43f5e',
-  orange: '#f97316',
-  pink: '#ec4899',
-  emerald: '#10b981',
-  sky: '#0ea5e9',
-  violet: '#8b5cf6',
-  gray: '#6b7280',
-  cyan: '#06b6d4',
-  teal: '#14b8a6',
+  amber: '#d97706',
+  lime: '#65a30d',
+  indigo: '#4f46e5',
+  rose: '#e11d48',
+  orange: '#ea580c',
+  pink: '#db2777',
+  fuchsia: '#c026d3',
+  emerald: '#059669',
+  sky: '#0284c7',
+  violet: '#7c3aed',
+  gray: '#4b5563',
+  cyan: '#0891b2',
+  teal: '#0d9488',
 };
 
 export function colorNameToHex(name) {
