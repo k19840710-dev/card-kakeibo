@@ -2716,7 +2716,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setFilterCardId('all')}
-                    className="p-0.5 rounded-full hover:bg-white/20"
+                    className="w-5 h-5 shrink-0 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30"
                     title="絞り込みを解除"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -3540,9 +3540,9 @@ export default function App() {
               </h3>
               <button
                 onClick={handleCloseTransactionModal}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
@@ -3686,9 +3686,9 @@ export default function App() {
               </h3>
               <button
                 onClick={handleCloseCardModal}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
@@ -3854,9 +3854,9 @@ export default function App() {
               </h3>
               <button
                 onClick={handleCloseRecurringModal}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
@@ -3998,9 +3998,9 @@ export default function App() {
               </h3>
               <button
                 onClick={handleCloseExtraPaymentMethodModal}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
@@ -4087,9 +4087,9 @@ export default function App() {
               </h3>
               <button
                 onClick={() => setOcrRawText(null)}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
             <p className="text-xs text-slate-500">
@@ -4123,9 +4123,9 @@ export default function App() {
               </h3>
               <button
                 onClick={() => setOcrReview(null)}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
@@ -4229,9 +4229,9 @@ export default function App() {
               </h3>
               <button
                 onClick={() => setIsPendingReviewOpen(false)}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
@@ -4356,9 +4356,9 @@ export default function App() {
                 onClick={() => {
                   setIsCategoryDrilldownOpen(false);
                 }}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
@@ -4456,9 +4456,9 @@ export default function App() {
               </h3>
               <button
                 onClick={() => setIsAccountModalOpen(false)}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200"
+                className="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center hover:bg-slate-200 active:bg-slate-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[18px] h-[18px]" strokeWidth={2.5} />
               </button>
             </div>
 
