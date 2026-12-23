@@ -3956,7 +3956,7 @@ export default function App() {
                   placeholder="例: Netflix、Spotifyなど"
                   value={newRecurring.name}
                   onChange={(e) => setNewRecurring({ ...newRecurring, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1.5 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3968,7 +3968,7 @@ export default function App() {
                   placeholder="例: 1500"
                   value={newRecurring.amount}
                   onChange={(e) => setNewRecurring({ ...newRecurring, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1.5 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -4100,7 +4100,7 @@ export default function App() {
                   placeholder="例: 住信SBIネット銀行デビット"
                   value={newPaymentMethod.name}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1.5 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
