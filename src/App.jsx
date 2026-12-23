@@ -754,6 +754,23 @@ export default function App() {
   const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
   const [isPaymentMethodModalOpen, setIsPaymentMethodModalOpen] = useState(false);
 
+  // ブラウザ標準の confirm/alert は埋め込み画面（スペース）では表示されず
+  // 無効化されるため、アプリ内のダイアログ／トーストで代替する
+  const [confirmDialog, setConfirmDialog] = useState(null);
+  const askConfirm = (message) =>
+    new Promise((resolve) => setConfirmDialog({ message, resolve }));
+  const closeConfirmDialog = (result) => {
+    confirmDialog?.resolve(result);
+    setConfirmDialog(null);
+  };
+  const [toastMessage, setToastMessage] = useState(null);
+  const toastTimerRef = useRef(null);
+  const showAlert = (message) => {
+    setToastMessage(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 4000);
+  };
+
   // 編集中のID（nullなら新規追加モード）
   const [editingTxId, setEditingTxId] = useState(null);
   const [editingCardId, setEditingCardId] = useState(null);
@@ -1013,7 +1030,7 @@ export default function App() {
       await signInAnonymously(auth);
     } catch (err) {
       console.error(err);
-      alert('開始に失敗しました。通信環境をご確認ください。');
+      showAlert('開始に失敗しました。通信環境をご確認ください。');
     } finally {
       setGateBusy(false);
     }
@@ -1042,7 +1059,7 @@ export default function App() {
       await linkWithCredential(auth.currentUser, cred);
       setLinkEmail('');
       setLinkPassword('');
-      alert('設定が完了しました。他の端末でもこのメールアドレスでログインできます。');
+      showAlert('設定が完了しました。他の端末でもこのメールアドレスでログインできます。');
     } catch (err) {
       console.error(err);
       if (err.code === 'auth/email-already-in-use') {
@@ -1056,7 +1073,7 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    if (confirm('ログアウトしますか？（この端末に保存されたキャッシュは残りますが、次回はログインが必要です）')) {
+    if (await askConfirm('ログアウトしますか？（この端末に保存されたキャッシュは残りますが、次回はログインが必要です）')) {
       await signOut(auth);
     }
   };
@@ -1813,7 +1830,7 @@ export default function App() {
       }
     } catch (err) {
       console.error(err);
-      alert('明細の保存に失敗しました。通信環境をご確認ください。');
+      showAlert('明細の保存に失敗しました。通信環境をご確認ください。');
     }
 
     handleCloseTransactionModal();
@@ -1821,13 +1838,13 @@ export default function App() {
 
   const handleDeleteTransaction = async (id) => {
     if (!authUser) return;
-    if (confirm('この利用明細を削除しますか？')) {
+    if (await askConfirm('この利用明細を削除しますか？')) {
       try {
         await deleteDoc(transactionDocRef(authUser.uid, id));
         handleCloseTransactionModal();
       } catch (err) {
         console.error(err);
-        alert('明細の削除に失敗しました。');
+        showAlert('明細の削除に失敗しました。');
       }
     }
   };
@@ -1869,7 +1886,7 @@ export default function App() {
       }
     } catch (err) {
       console.error(err);
-      alert('カードの保存に失敗しました。通信環境をご確認ください。');
+      showAlert('カードの保存に失敗しました。通信環境をご確認ください。');
     }
 
     handleCloseCardModal();
@@ -1905,14 +1922,14 @@ export default function App() {
     const selectedMethod = paymentMethods.find((m) => m.id === choice.paymentMethodId);
     const isCreditCard = selectedMethod ? selectedMethod.type === 'credit_card' : choice.paymentMethodId === PAYMENT_METHOD_CREDIT_CARD_ID;
     if (isCreditCard && !choice.cardId) {
-      alert('カードを選択してください。');
+      showAlert('カードを選択してください。');
       return;
     }
     try {
       await handleResolvePendingToTransaction(item, choice.paymentMethodId, isCreditCard ? choice.cardId : null);
     } catch (err) {
       console.error(err);
-      alert('明細の登録に失敗しました。通信環境をご確認ください。');
+      showAlert('明細の登録に失敗しました。通信環境をご確認ください。');
     }
   };
 
@@ -1922,7 +1939,7 @@ export default function App() {
       await deleteDoc(pendingImportDocRef(authUser.uid, item.id));
     } catch (err) {
       console.error(err);
-      alert('削除に失敗しました。');
+      showAlert('削除に失敗しました。');
     }
   };
 
@@ -1942,10 +1959,10 @@ export default function App() {
   const handleDeleteCard = async (cardId) => {
     if (!authUser) return;
     if (cards.length <= 1) {
-      alert('最低1枚のカードが必要です。');
+      showAlert('最低1枚のカードが必要です。');
       return;
     }
-    if (confirm('このカードを削除すると、関連する明細も確認できなくなる可能性があります。削除しますか？')) {
+    if (await askConfirm('このカードを削除すると、関連する明細も確認できなくなる可能性があります。削除しますか？')) {
       try {
         const batch = writeBatch(db);
         batch.delete(cardDocRef(authUser.uid, cardId));
@@ -1956,7 +1973,7 @@ export default function App() {
         handleCloseCardModal();
       } catch (err) {
         console.error(err);
-        alert('カードの削除に失敗しました。');
+        showAlert('カードの削除に失敗しました。');
       }
     }
   };
@@ -1988,19 +2005,19 @@ export default function App() {
       handleCloseRecurringModal();
     } catch (err) {
       console.error(err);
-      alert('定期支出の保存に失敗しました。');
+      showAlert('定期支出の保存に失敗しました。');
     }
   };
 
   const handleDeleteRecurring = async (templateId) => {
     if (!authUser) return;
-    if (confirm('この定期支出の登録を削除しますか？すでに記録された明細は残ります。')) {
+    if (await askConfirm('この定期支出の登録を削除しますか？すでに記録された明細は残ります。')) {
       try {
         await deleteDoc(recurringTransactionDocRef(authUser.uid, templateId));
         handleCloseRecurringModal();
       } catch (err) {
         console.error(err);
-        alert('定期支出の削除に失敗しました。');
+        showAlert('定期支出の削除に失敗しました。');
       }
     }
   };
@@ -2031,19 +2048,19 @@ export default function App() {
       handleCloseExtraPaymentMethodModal();
     } catch (err) {
       console.error(err);
-      alert('支払い方法の保存に失敗しました。');
+      showAlert('支払い方法の保存に失敗しました。');
     }
   };
 
   const handleDeletePaymentMethod = async (methodId) => {
     if (!authUser || methodId === PAYMENT_METHOD_CREDIT_CARD_ID) return;
-    if (confirm('この支払い方法を削除しますか？すでに記録された明細は残ります。')) {
+    if (await askConfirm('この支払い方法を削除しますか？すでに記録された明細は残ります。')) {
       try {
         await deleteDoc(paymentMethodDocRef(authUser.uid, methodId));
         handleCloseExtraPaymentMethodModal();
       } catch (err) {
         console.error(err);
-        alert('支払い方法の削除に失敗しました。');
+        showAlert('支払い方法の削除に失敗しました。');
       }
     }
   };
@@ -2069,12 +2086,12 @@ export default function App() {
         if (downloads) {
           await downloads.save({ filename, data: json });
         } else {
-          alert('この環境では書き出し機能を利用できません。');
+          showAlert('この環境では書き出し機能を利用できません。');
         }
       } catch (err) {
         if (err && err.code !== 'declined') {
           console.error(err);
-          alert('書き出しに失敗しました。');
+          showAlert('書き出しに失敗しました。');
         }
       }
       return;
@@ -2161,10 +2178,10 @@ export default function App() {
         });
         await batch.commit();
 
-        alert(`${newTxs.length}件の明細を読み込みました。`);
+        showAlert(`${newTxs.length}件の明細を読み込みました。`);
       } catch (err) {
         console.error(err);
-        alert('ファイルの読み込みに失敗しました。正しいバックアップ／インポート用ファイルか確認してください。');
+        showAlert('ファイルの読み込みに失敗しました。正しいバックアップ／インポート用ファイルか確認してください。');
       }
     };
     reader.readAsText(file);
@@ -2212,7 +2229,7 @@ export default function App() {
       setOcrReview({ candidates, cardId: cards[0]?.id || '' });
     } catch (err) {
       console.error(err);
-      alert('画像の読み取りに失敗しました。通信環境をご確認のうえ、もう一度お試しください。');
+      showAlert('画像の読み取りに失敗しました。通信環境をご確認のうえ、もう一度お試しください。');
     } finally {
       setOcrLoading(false);
     }
@@ -2263,10 +2280,10 @@ export default function App() {
         batch.set(transactionDocRef(authUser.uid, id), rest);
       });
       await batch.commit();
-      alert(`${newTxs.length}件の明細を追加しました。`);
+      showAlert(`${newTxs.length}件の明細を追加しました。`);
     } catch (err) {
       console.error(err);
-      alert('明細の保存に失敗しました。通信環境をご確認ください。');
+      showAlert('明細の保存に失敗しました。通信環境をご確認ください。');
     }
     setOcrReview(null);
   };
@@ -3026,7 +3043,13 @@ export default function App() {
                         const categoryObj = CATEGORIES.find((c) => c.id === tx.category) || CATEGORIES[CATEGORIES.length - 1];
                         const IconComponent = categoryObj.icon;
                         return (
-                          <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
+                          <button
+                            key={tx.id}
+                            type="button"
+                            onClick={() => handleOpenEditTransaction(tx)}
+                            className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                            title="タップして編集"
+                          >
                             <div className="flex items-center gap-3 min-w-0">
                               <div className={`p-2 rounded-lg bg-slate-200 ${categoryObj.color.split(' ')[1]} shrink-0`}>
                                 <IconComponent className="w-4 h-4" />
@@ -3037,7 +3060,7 @@ export default function App() {
                               </div>
                             </div>
                             <span className={`text-sm font-bold shrink-0 ${tx.amount < 0 ? 'text-emerald-600' : 'text-slate-900'}`}>{formatSignedYen(tx.amount)}</span>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -3579,9 +3602,9 @@ export default function App() {
 
       {/* 4. モーダル: 利用明細の記録 */}
       {isAddTransactionOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-slate-900" />
                 {editingTxId ? '利用明細の編集' : '利用明細の登録'}
@@ -3594,6 +3617,8 @@ export default function App() {
               </button>
             </div>
 
+            <form onSubmit={handleSaveTransaction} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
             {!editingTxId && !inCapabilityHost && (
               <button
                 type="button"
@@ -3608,27 +3633,26 @@ export default function App() {
               </button>
             )}
 
-            <form onSubmit={handleSaveTransaction} className="space-y-5">
               {/* 利用金額 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-2">利用金額 (円)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">利用金額 (円)</label>
                 <input
                   type="number"
                   required
                   placeholder="例: 3500"
                   value={newTx.amount}
                   onChange={(e) => setNewTx({ ...newTx, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-900 font-bold text-base focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               {/* 支払い方法選択（クレジットカードの場合のみ、下にカード選択が出る） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-2">支払い方法</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">支払い方法</label>
                 <select
                   value={newTx.paymentMethodId}
                   onChange={(e) => setNewTx({ ...newTx, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3638,11 +3662,11 @@ export default function App() {
 
               {(paymentMethods.find((m) => m.id === newTx.paymentMethodId)?.type ?? 'credit_card') === 'credit_card' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-2">カード</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">カード</label>
                   <select
                     value={newTx.cardId}
                     onChange={(e) => setNewTx({ ...newTx, cardId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -3655,23 +3679,23 @@ export default function App() {
               {/* iOS Safari の <input type="date"> は CSS で幅を縮められない内部レイアウトを
                   持つため、横並び(2カラム)にすると隣のカテゴリ欄に重なってしまう。
                   スマホでは縦積みにして回避する。 */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-2">利用日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">利用日</label>
                   <input
                     type="date"
                     required
                     value={newTx.date}
                     onChange={(e) => setNewTx({ ...newTx, date: e.target.value })}
-                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-2">カテゴリ</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">カテゴリ</label>
                   <select
                     value={newTx.category}
                     onChange={(e) => setNewTx({ ...newTx, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -3682,29 +3706,31 @@ export default function App() {
 
               {/* 店舗名 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-2">店舗名</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">店舗名</label>
                 <input
                   type="text"
                   placeholder="例: セブンイレブン、Amazonなど"
                   value={newTx.merchant}
                   onChange={(e) => setNewTx({ ...newTx, merchant: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               {/* メモ（自由記述） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-2">メモ（任意）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">メモ（任意）</label>
                 <input
                   type="text"
                   placeholder="例: 誕生日プレゼント"
                   value={newTx.memo}
                   onChange={(e) => setNewTx({ ...newTx, memo: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
-              <div className="pt-2 flex gap-3">
+              </div>
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseTransactionModal}
@@ -3728,6 +3754,7 @@ export default function App() {
                   この明細を削除する
                 </button>
               )}
+            </div>
             </form>
           </div>
         </div>
@@ -3736,8 +3763,8 @@ export default function App() {
       {/* 5. モーダル: カードの登録・編集 */}
       {isAddCardOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-slate-900" />
                 {editingCardId ? 'カード情報を編集' : '新しいカードを追加'}
@@ -3750,7 +3777,8 @@ export default function App() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveCard} className="space-y-5">
+            <form onSubmit={handleSaveCard} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-2">カード名</label>
                 <input
@@ -3869,7 +3897,9 @@ export default function App() {
                 />
               </div>
 
-              <div className="pt-2 flex gap-3">
+</div>
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseCardModal}
@@ -3893,6 +3923,7 @@ export default function App() {
                   このカードを削除する
                 </button>
               )}
+            </div>
             </form>
           </div>
         </div>
@@ -3901,8 +3932,8 @@ export default function App() {
       {/* 5.5 モーダル: 定期支出（サブスクなど）の登録・編集 */}
       {isRecurringModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Repeat className="w-5 h-5 text-slate-900" />
                 {editingRecurringId ? '定期支出を編集' : '定期支出を追加'}
@@ -3915,7 +3946,8 @@ export default function App() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveRecurring} className="space-y-5">
+            <form onSubmit={handleSaveRecurring} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-2">名称</label>
                 <input
@@ -4009,7 +4041,9 @@ export default function App() {
                 登録すると、設定した支払日が来るたびに自動で明細に記録されます（アプリを開いたときに、まだ記録されていない分がまとめて反映されます）。
               </p>
 
-              <div className="pt-2 flex gap-3">
+</div>
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseRecurringModal}
@@ -4033,6 +4067,7 @@ export default function App() {
                   この定期支出を削除する
                 </button>
               )}
+            </div>
             </form>
           </div>
         </div>
@@ -4041,8 +4076,8 @@ export default function App() {
       {/* 5.6 モーダル: 支払い方法（デビットカード・現金など）の登録・編集 */}
       {isPaymentMethodModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-slate-900" />
                 {editingPaymentMethodId ? '支払い方法を編集' : '支払い方法を追加'}
@@ -4055,7 +4090,8 @@ export default function App() {
               </button>
             </div>
 
-            <form onSubmit={handleSavePaymentMethod} className="space-y-5">
+            <form onSubmit={handleSavePaymentMethod} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-2">名称</label>
                 <input
@@ -4083,7 +4119,9 @@ export default function App() {
                 </select>
               </div>
 
-              <div className="pt-2 flex gap-3">
+</div>
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseExtraPaymentMethodModal}
@@ -4107,6 +4145,7 @@ export default function App() {
                   この支払い方法を削除する
                 </button>
               )}
+            </div>
             </form>
           </div>
         </div>
@@ -4600,6 +4639,37 @@ export default function App() {
           ? 'データはこの端末に保存されます。クラウドにも自動バックアップされますが、他の端末と同期するにはアカウント設定が必要です。'
           : `${authUser.email} としてログイン中。データは端末をまたいで自動同期されます。`}
       </p>
+
+
+      {confirmDialog && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+            <p className="text-sm text-slate-800 leading-relaxed">{confirmDialog.message}</p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => closeConfirmDialog(false)}
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                onClick={() => closeConfirmDialog(true)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toastMessage && (
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-24 sm:bottom-8 z-[60] max-w-[92vw] bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-2xl">
+          {toastMessage}
+        </div>
+      )}
 
     </div>
   );

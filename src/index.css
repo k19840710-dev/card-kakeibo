@@ -6,4 +6,31 @@
    背景色が透けて見えないよう、ルート要素にもアプリと同じ明るい背景を明示しておく。 */
 html, body {
   background-color: #f8fafc; /* slate-50 */
+  /* 横方向のはみ出しでページ全体が横スクロール／ズーム扱いになるのを防ぐ */
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+
+/* スクロールバーは表示しない（スクロール自体は可能）。
+   ページ全体だけでなくモーダル内のスクロール領域（overflow-y-auto）でも
+   右端にバーが出ないよう、全要素を対象にする。Spaceのiframe内でも効く。 */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* 旧Edge/IE */
+}
+*::-webkit-scrollbar {
+  display: none; /* Safari / Chrome */
+  width: 0;
+  height: 0;
+}
+
+/* iOS Safariはフォントサイズ16px未満の入力欄にフォーカスすると
+   ページを自動ズームする。タッチ端末では入力要素だけ16pxにして防ぐ。
+   本文や一覧の文字サイズ（密度）は変えない。 */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
