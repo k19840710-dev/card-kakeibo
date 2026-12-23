@@ -1492,12 +1492,33 @@ export default function App() {
       .sort((a, b) => a.paymentDate - b.paymentDate);
   }, [cards, transactions]);
 
-  // ホームの「支払予定」をカレンダー風に日付でまとめたもの（今日以降、直近の日付のみ）。
-  // 同じ日に複数枚のカードの支払いが重なる場合、1日分としてまとめて表示する。
+  // ホームの「支払予定」をカレンダー風に日付でまとめたもの。支出と同じく
+  // 選択中の月（currentMonth）に引き落とし日が来る分だけを表示する
+  // （過去月はその月に引き落とされた額、未来月は現時点で計算できる額）。
+  // 土日調整で支払日が月をまたぐ場合も、実際の支払日が選択月に入るものを拾うため
+  // 前後の支払月も候補にする。同じ日に複数枚重なれば1日分としてまとめる。
   const upcomingPaymentDays = useMemo(() => {
+    const [y, m] = currentMonth.split('-').map(Number);
+    const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const entries = [];
+    cards.forEach((card) => {
+      for (let offset = -1; offset <= 1; offset += 1) {
+        const cycle = getCardCycleForPaymentMonth(card, y, m - 1 + offset);
+        if (!cycle) continue;
+        if (cycle.paymentDate.getFullYear() !== y || cycle.paymentDate.getMonth() !== m - 1) continue;
+        entries.push({
+          card,
+          paymentDate: cycle.paymentDate,
+          daysUntil: Math.round((cycle.paymentDate - todayStart) / 86400000),
+          amount: sumTransactionsInCycle(transactions, card.id, cycle),
+        });
+      }
+    });
+    entries.sort((a, b) => a.paymentDate - b.paymentDate);
     const groups = [];
     const map = new Map();
-    paymentSchedule.forEach(({ card, paymentDate, amount, daysUntil }) => {
+    entries.forEach(({ card, paymentDate, amount, daysUntil }) => {
       const key = toDateKey(paymentDate);
       if (!map.has(key)) {
         const group = { key, paymentDate, daysUntil, items: [] };
@@ -1507,7 +1528,7 @@ export default function App() {
       map.get(key).items.push({ card, amount });
     });
     return groups;
-  }, [paymentSchedule]);
+  }, [cards, transactions, currentMonth]);
 
   // 引落口座ごとの必要額（今月分・銀行口座を設定しているカードのみ）
   const bankAccountTotals = useMemo(() => {
@@ -2454,20 +2475,12 @@ export default function App() {
                   <Calendar className="w-4 h-4 text-slate-900" />
                   支払予定（クレジットカード）
                 </h2>
-                {upcomingPaymentDays.length > 3 && (
-                  <button
-                    onClick={() => setActiveTab('cards')}
-                    className="text-xs text-slate-900 hover:text-slate-700 font-medium shrink-0"
-                  >
-                    すべて見る
-                  </button>
-                )}
               </div>
               {upcomingPaymentDays.length === 0 ? (
                 <p className="text-sm text-slate-400">予定なし（カードに締め日・支払日を設定してください）</p>
               ) : (
                 <div className="space-y-4">
-                  {upcomingPaymentDays.slice(0, 3).map(({ key, paymentDate, daysUntil, items }) => (
+                  {upcomingPaymentDays.map(({ key, paymentDate, daysUntil, items }) => (
                     <div key={key} className="flex gap-4">
                       <div className="w-12 shrink-0 text-center">
                         <div className="flex items-baseline justify-center gap-0.5">
@@ -2475,7 +2488,7 @@ export default function App() {
                           <span className="text-lg font-bold text-slate-900">{paymentDate.getDate()}</span>
                         </div>
                         <div className="text-[10px] text-slate-400">
-                          {daysUntil === 0 ? '今日' : `あと${daysUntil}日`}
+                          {daysUntil < 0 ? ' ' : daysUntil === 0 ? '今日' : `あと${daysUntil}日`}
                         </div>
                       </div>
                       <div className="flex-1 space-y-1.5 min-w-0">
