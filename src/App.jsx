@@ -2618,7 +2618,7 @@ export default function App() {
                             <span className="font-medium text-slate-800">{cat.name}</span>
                           </div>
                           <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-2 shrink-0 tabular-nums">
-                            <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{cat.amount.toLocaleString()}</span></span>
+                            <span className="font-bold text-slate-900 text-right">¥{cat.amount.toLocaleString()}</span>
                             <span className="text-xs text-slate-500 text-right">({cat.percentage}%)</span>
                           </div>
                         </div>
@@ -2650,7 +2650,7 @@ export default function App() {
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium text-slate-800">{pm.name}</span>
                         <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-2 shrink-0 tabular-nums">
-                          <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{pm.amount.toLocaleString()}</span></span>
+                          <span className="font-bold text-slate-900 text-right">¥{pm.amount.toLocaleString()}</span>
                           <span className="text-xs text-slate-500 text-right">({pm.percentage}%)</span>
                         </div>
                       </div>
@@ -3120,7 +3120,7 @@ export default function App() {
                                 <span className="font-medium text-slate-800">{cat.name}</span>
                               </div>
                               <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-2 shrink-0 tabular-nums">
-                                <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{cat.amount.toLocaleString()}</span></span>
+                                <span className="font-bold text-slate-900 text-right">¥{cat.amount.toLocaleString()}</span>
                                 <span className="text-xs text-slate-500 text-right">({cat.percentage}%)</span>
                               </div>
                             </div>
@@ -3151,7 +3151,7 @@ export default function App() {
                         <div key={pm.id} className="flex items-center justify-between text-sm">
                           <span className="text-slate-600">{pm.name}</span>
                           <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-2 shrink-0 tabular-nums">
-                            <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{pm.amount.toLocaleString()}</span></span>
+                            <span className="font-bold text-slate-900 text-right">¥{pm.amount.toLocaleString()}</span>
                             <span className="text-xs text-slate-500 text-right">({pm.percentage}%)</span>
                           </div>
                         </div>
@@ -3218,7 +3218,7 @@ export default function App() {
                                 <span className="font-medium text-slate-800">{cat.name}</span>
                               </div>
                               <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-2 shrink-0 tabular-nums">
-                                <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{cat.amount.toLocaleString()}</span></span>
+                                <span className="font-bold text-slate-900 text-right">¥{cat.amount.toLocaleString()}</span>
                                 <span className="text-xs text-slate-500 text-right">({cat.percentage}%)</span>
                               </div>
                             </div>
@@ -3248,7 +3248,7 @@ export default function App() {
                         <div key={pm.id} className="flex items-center justify-between text-sm">
                           <span className="text-slate-600">{pm.name}</span>
                           <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-2 shrink-0 tabular-nums">
-                            <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{pm.amount.toLocaleString()}</span></span>
+                            <span className="font-bold text-slate-900 text-right">¥{pm.amount.toLocaleString()}</span>
                             <span className="text-xs text-slate-500 text-right">({pm.percentage}%)</span>
                           </div>
                         </div>

@@ -81,7 +81,7 @@ export default function DonutChart({ slices, centerLabel, centerValue, showLegen
                   <span className="text-slate-600 truncate">{s.label}</span>
                 </div>
                 <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-1.5 shrink-0 tabular-nums">
-                  <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{s.value.toLocaleString()}</span></span>
+                  <span className="font-bold text-slate-900 text-right">¥{s.value.toLocaleString()}</span>
                   <span className="text-xs text-slate-500 text-right">
                     ({total > 0 ? Math.round((s.value / total) * 100) : 0}%)
                   </span>
