@@ -80,9 +80,9 @@ export default function DonutChart({ slices, centerLabel, centerValue, showLegen
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: colorNameToHex(s.colorName) }} />
                   <span className="text-slate-600 truncate">{s.label}</span>
                 </div>
-                <div className="text-right shrink-0">
-                  <span className="font-bold text-slate-900">¥{s.value.toLocaleString()}</span>
-                  <span className="text-xs text-slate-500 ml-1.5">
+                <div className="grid grid-cols-[5.75rem_2.75rem] items-baseline gap-1.5 shrink-0 tabular-nums">
+                  <span className="flex items-baseline justify-between font-bold text-slate-900"><span>¥</span><span>{s.value.toLocaleString()}</span></span>
+                  <span className="text-xs text-slate-500 text-right">
                     ({total > 0 ? Math.round((s.value / total) * 100) : 0}%)
                   </span>
                 </div>
