@@ -2757,6 +2757,22 @@ export default function App() {
         {activeTab === 'transactions' && (
           <div className="space-y-4 animate-fadeIn">
 
+            {filterCardId !== 'all' && (
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 rounded-full pl-3 pr-1.5 py-1">
+                  {cards.find((c) => c.id === filterCardId)?.name || 'カード'}の明細
+                  <button
+                    type="button"
+                    onClick={() => setFilterCardId('all')}
+                    className="p-0.5 rounded-full hover:bg-white/20"
+                    title="絞り込みを解除"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              </div>
+            )}
+
             {/* 検索・フィルターバー（フィルター項目はアコーディオンに畳んでおく） */}
             <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
               <div className="flex items-center gap-2">
@@ -3316,33 +3332,41 @@ export default function App() {
               {cards.map((card) => {
                 const theme = CARD_THEMES[card.theme] || CARD_THEMES.purple;
                 const isExpanded = expandedCards.has(card.id);
+                const stats = cardMonthlyStats.find((c) => c.id === card.id);
+                const spent = stats?.spent || 0;
+                const percentage = stats?.percentage || 0;
+                const closingDate = stats?.cycleEnd ? new Date(`${stats.cycleEnd}T00:00:00`) : null;
+                const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+                const daysUntilClosing = closingDate ? Math.round((closingDate - todayStart) / 86400000) : null;
+                const nextPayment = paymentSchedule.find((entry) => entry.card.id === card.id);
                 return (
                   <div
                     key={card.id}
-                    className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4"
+                    onClick={() => { setFilterCardId(card.id); setActiveTab('transactions'); }}
+                    role="button"
+                    tabIndex={0}
+                    className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4 cursor-pointer hover:border-slate-300 transition-colors"
                   >
                     {/* カード上部表示 */}
                     <div className="flex items-start justify-between">
-                      <button
-                        type="button"
-                        onClick={() => toggleCardExpanded(card.id)}
-                        className="flex items-center space-x-3 min-w-0 text-left"
-                      >
+                      <div className="flex items-center space-x-3 min-w-0 text-left">
                         <div className={`p-3 rounded-xl ${theme.bg} shadow-md shrink-0`}>
                           <CreditCard className="w-6 h-6 text-white" />
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-bold text-slate-900 text-base truncate">{card.name}</h3>
                           <p className="text-xs text-slate-500">{card.brand} •••• {card.last4}</p>
+                          {closingDate && (
+                            <span className="inline-block mt-1.5 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
+                              {closingDate.getMonth() + 1}/{closingDate.getDate()}締め・あと{daysUntilClosing}日
+                            </span>
+                          )}
                         </div>
-                        <ChevronDown
-                          className={`w-4 h-4 text-slate-500 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
-                        />
-                      </button>
+                      </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          onClick={() => handleOpenEditCard(card)}
+                          onClick={(e) => { e.stopPropagation(); handleOpenEditCard(card); }}
                           className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-200 rounded-xl transition-colors"
                           title="カード情報を編集"
                         >
@@ -3351,36 +3375,39 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* 詳細設定情報（常に表示。一覧性を保つための最低限の情報） */}
-                    <div className="grid grid-cols-3 gap-2 bg-slate-100 p-3 rounded-xl text-xs border border-slate-200">
-                      <div>
-                        <span className="text-slate-500 block">利用限度額</span>
-                        <span className="font-semibold text-slate-800">
-                          {card.limit ? `¥${card.limit.toLocaleString()}` : '未設定'}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block">締め日</span>
-                        <span className="font-semibold text-slate-800">{card.billingDay}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block">支払日</span>
-                        <span className="font-semibold text-slate-800">毎月{card.paymentDay}日</span>
-                      </div>
+                    {/* 現在の利用額・使用率・次回支払い */}
+                    <div>
+                      <p className="text-3xl font-bold text-slate-900">¥{spent.toLocaleString()}</p>
+                      {card.limit ? (
+                        <>
+                          <div className="mt-2.5 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-slate-900 rounded-full" style={{ width: `${percentage}%` }} />
+                          </div>
+                          <p className="mt-1.5 text-[11px] text-slate-500">限度額 ¥{card.limit.toLocaleString()} の {percentage}%</p>
+                        </>
+                      ) : (
+                        <p className="mt-1.5 text-[11px] text-slate-500">限度額 未設定</p>
+                      )}
+                      {nextPayment && (
+                        <p className="mt-2 text-xs font-semibold text-slate-700">
+                          次回支払い {nextPayment.paymentDate.getMonth() + 1}/{nextPayment.paymentDate.getDate()}
+                          <span className="text-slate-500 font-medium"> ・ ¥{nextPayment.amount.toLocaleString()}</span>
+                        </p>
+                      )}
                     </div>
 
                     {!isExpanded && (
                       <button
                         type="button"
-                        onClick={() => toggleCardExpanded(card.id)}
-                        className="text-xs text-slate-900 hover:text-slate-700 font-medium"
+                        onClick={(e) => { e.stopPropagation(); toggleCardExpanded(card.id); }}
+                        className="text-xs text-slate-900 hover:text-slate-700 font-medium text-left"
                       >
                         詳細を見る（引落口座・年間累計など）
                       </button>
                     )}
 
                     {isExpanded && (
-                      <>
+                      <div onClick={(e) => e.stopPropagation()} className="space-y-3">
                         {/* カード番号は下4桁のみ表示（フル桁・有効期限・CVV・名義は保持しない仕様） */}
                         <div className="bg-slate-100 p-3.5 rounded-xl border border-slate-200">
                           <span className="text-[10px] text-slate-400 block mb-0.5">カード番号（下4桁）</span>
@@ -3405,7 +3432,7 @@ export default function App() {
                             </p>
                           )}
                         </div>
-                      </>
+                      </div>
                     )}
                   </div>
                 );
