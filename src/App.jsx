@@ -3619,20 +3619,6 @@ export default function App() {
 
             <form onSubmit={handleSaveTransaction} className="flex min-h-0 flex-1 flex-col">
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
-            {!editingTxId && !inCapabilityHost && (
-              <button
-                type="button"
-                onClick={() => {
-                  handleCloseTransactionModal();
-                  handleImportClick();
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-slate-600 text-slate-600 text-sm font-medium hover:bg-slate-100 transition-colors"
-              >
-                <Upload className="w-4 h-4" />
-                スクリーンショットから読み込む
-              </button>
-            )}
-
               {/* 利用金額 */}
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-2">利用金額 (円)</label>
