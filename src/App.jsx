@@ -3802,7 +3802,6 @@ export default function App() {
                   onChange={(e) => setNewCard({ ...newCard, last4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 h-[34px] py-0 leading-tight text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-slate-900"
                 />
-                <p className="text-[11px] text-slate-400 mt-1.5">カード番号は下4桁のみ保存されます（フル桁・有効期限・セキュリティコード・名義は保存しません）</p>
               </div>
 
               {/* カードテーマ色設定 */}
@@ -4620,11 +4619,11 @@ export default function App() {
         </div>
       )}
 
-      <p className="text-center text-[11px] text-slate-600 pt-6 pb-24 sm:pb-6 px-4">
-        {authUser.isAnonymous
-          ? 'データはこの端末に保存されます。クラウドにも自動バックアップされますが、他の端末と同期するにはアカウント設定が必要です。'
-          : `${authUser.email} としてログイン中。データは端末をまたいで自動同期されます。`}
-      </p>
+      {authUser.isAnonymous && (
+        <p className="text-center text-[11px] text-slate-600 pt-6 pb-24 sm:pb-6 px-4">
+          データはこの端末に保存されます。クラウドにも自動バックアップされますが、他の端末と同期するにはアカウント設定が必要です。
+        </p>
+      )}
 
 
       {confirmDialog && (
