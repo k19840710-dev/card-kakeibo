@@ -2930,8 +2930,8 @@ export default function App() {
         {activeTab === 'calendar' && (
           <div className="space-y-6 animate-fadeIn">
             <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-slate-900" />
+              <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-slate-900" />
                 支出カレンダー（{formattedMonth}）
               </h2>
 
@@ -3254,7 +3254,7 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">カード</h2>
+                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><CreditCard className="w-4 h-4 text-slate-900" />カード</h2>
                 </div>
                 <button
                   onClick={() => {
@@ -3334,7 +3334,7 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">支払い方法</h2>
+                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><Wallet className="w-4 h-4 text-slate-900" />支払い方法</h2>
                 </div>
                 <button
                   onClick={handleOpenAddPaymentMethod}
@@ -3381,7 +3381,7 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">定期支出</h2>
+                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><Repeat className="w-4 h-4 text-slate-900" />定期支出</h2>
                 </div>
                 <button
                   onClick={handleOpenAddRecurring}
@@ -3431,7 +3431,7 @@ export default function App() {
 
             {/* 支払いカレンダー */}
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900 mb-4">支払いカレンダー（{formattedMonth}）</h2>
+              <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2"><Calendar className="w-4 h-4 text-slate-900" />支払いカレンダー（{formattedMonth}）</h2>
               {scheduleCalendarDays.length === 0 ? (
                 <p className="text-sm text-slate-400">この月に支払日があるカードはありません。</p>
               ) : (
@@ -3462,7 +3462,7 @@ export default function App() {
             {/* 引落口座別必要額 */}
             {bankAccountTotals.length > 0 && (
               <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <h2 className="text-lg font-bold text-slate-900 mb-1">今月の引落口座別必要額</h2>
+                <h2 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2"><Wallet className="w-4 h-4 text-slate-900" />今月の引落口座別必要額</h2>
                 <p className="text-xs text-slate-400 mb-4">引落口座を設定しているカードのみ集計しています</p>
                 <div className="space-y-2">
                   {bankAccountTotals.map(({ bankAccount, amount }) => (
