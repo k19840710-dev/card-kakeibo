@@ -768,18 +768,31 @@ function DatePicker({ value, onChange }) {
   };
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const cells = [
-    ...Array.from({ length: firstDay }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-  const isSelected = (day) =>
-    parsed && parsed[0] === viewYear && parsed[1] === viewMonth + 1 && parsed[2] === day;
-  const isToday = (day) =>
-    today.getFullYear() === viewYear && today.getMonth() === viewMonth && today.getDate() === day;
-  const pick = (day) => {
-    const mm = String(viewMonth + 1).padStart(2, '0');
-    const dd = String(day).padStart(2, '0');
-    onChange(`${viewYear}-${mm}-${dd}`);
+  const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
+  const cellCount = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+  // 前後月の日付も薄く表示して、週の並びを途切れさせない。
+  const cells = Array.from({ length: cellCount }, (_, i) => {
+    const day = i - firstDay + 1;
+    if (day < 1) return { day: daysInPrevMonth + day, monthOffset: -1 };
+    if (day > daysInMonth) return { day: day - daysInMonth, monthOffset: 1 };
+    return { day, monthOffset: 0 };
+  });
+  const cellDate = ({ day, monthOffset }) =>
+    new Date(viewYear, viewMonth + monthOffset, day);
+  const isSelected = (cell) => {
+    if (!parsed) return false;
+    const d = cellDate(cell);
+    return parsed[0] === d.getFullYear() && parsed[1] === d.getMonth() + 1 && parsed[2] === d.getDate();
+  };
+  const isToday = (cell) => {
+    const d = cellDate(cell);
+    return today.getFullYear() === d.getFullYear() && today.getMonth() === d.getMonth() && today.getDate() === d.getDate();
+  };
+  const pick = (cell) => {
+    const d = cellDate(cell);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    onChange(`${d.getFullYear()}-${mm}-${dd}`);
     setOpen(false);
   };
 
@@ -794,54 +807,64 @@ function DatePicker({ value, onChange }) {
         <Calendar className="w-4 h-4 text-slate-500" />
       </button>
       {open && (
-        <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3">
-          <div className="mb-2 flex items-center justify-between">
+        <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm">
+          <div className="mb-1.5 flex items-center justify-between">
             <button
               type="button"
               onClick={() => moveMonth(-1)}
-              className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 active:bg-slate-200"
               aria-label="前月"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
-            <span className="text-sm font-bold text-slate-900">
+            <span className="text-base font-bold tracking-wide text-slate-900">
               {viewYear}年{viewMonth + 1}月
             </span>
             <button
               type="button"
               onClick={() => moveMonth(1)}
-              className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 active:bg-slate-200"
               aria-label="翌月"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="h-5 w-5" />
             </button>
           </div>
-          <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
-            {['日', '月', '火', '水', '木', '金', '土'].map((w) => (
-              <span key={w} className="py-1">{w}</span>
+          <div className="grid grid-cols-7 text-center text-xs font-bold">
+            {['日', '月', '火', '水', '木', '金', '土'].map((w, i) => (
+              <span
+                key={w}
+                className={`py-1.5 ${i === 0 ? 'text-rose-500' : i === 6 ? 'text-blue-500' : 'text-slate-500'}`}
+              >
+                {w}
+              </span>
             ))}
           </div>
-          <div className="grid grid-cols-7 text-center">
-            {cells.map((day, i) =>
-              day === null ? (
-                <span key={`empty-${i}`} />
-              ) : (
+          <div className="grid grid-cols-7 gap-0.5 text-center">
+            {cells.map((cell, i) => {
+              const selected = isSelected(cell);
+              const todayCell = isToday(cell);
+              const weekday = i % 7;
+              const weekendColor =
+                weekday === 0 ? 'text-rose-600' : weekday === 6 ? 'text-blue-600' : 'text-slate-800';
+              return (
                 <button
-                  key={day}
+                  key={`${cell.monthOffset}-${cell.day}`}
                   type="button"
-                  onClick={() => pick(day)}
-                  className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-sm ${
-                    isSelected(day)
-                      ? 'bg-slate-900 font-bold text-white'
-                      : isToday(day)
-                        ? 'font-bold text-slate-900 ring-1 ring-slate-300 hover:bg-slate-100'
-                        : 'text-slate-700 hover:bg-slate-100'
+                  onClick={() => pick(cell)}
+                  aria-pressed={selected}
+                  aria-label={`${cellDate(cell).getFullYear()}年${cellDate(cell).getMonth() + 1}月${cell.day}日`}
+                  className={`flex h-10 w-full items-center justify-center rounded-lg text-[15px] tabular-nums transition-colors ${
+                    selected
+                      ? `bg-slate-900 font-bold text-white ${todayCell ? 'ring-2 ring-inset ring-slate-300' : ''}`
+                      : `${cell.monthOffset === 0 ? weekendColor : 'text-slate-300'} ${
+                          todayCell ? 'font-bold ring-2 ring-inset ring-slate-900' : 'font-medium'
+                        } hover:bg-slate-100 active:bg-slate-200`
                   }`}
                 >
-                  {day}
+                  {cell.day}
                 </button>
-              ),
-            )}
+              );
+            })}
           </div>
         </div>
       )}
