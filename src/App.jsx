@@ -501,11 +501,6 @@ function buildMonthlySeries(txs) {
   }));
 }
 
-// カード番号は下4桁のみを保持する仕様のため、表示も下4桁だけを出す
-function maskCardNumber(last4) {
-  return `•••• •••• •••• ${last4 || '0000'}`;
-}
-
 // マイナス金額（Gmail取込が返金/返品と判定した明細）は「−¥1,234」のように表示する。
 // 通常の支出（0以上）は符号なしでそのまま表示する。
 function formatSignedYen(amount) {
@@ -1141,18 +1136,6 @@ export default function App() {
     type: 'debit_card',
   });
 
-  // カード一覧で「詳細（引落口座・年間累計など）」を展開表示中のカードID。
-  // 登録枚数が増えても一覧が縦に伸びすぎないよう、デフォルトは折りたたみ。
-  const [expandedCards, setExpandedCards] = useState(() => new Set());
-  const toggleCardExpanded = (cardId) => {
-    setExpandedCards((prev) => {
-      const next = new Set(prev);
-      if (next.has(cardId)) next.delete(cardId);
-      else next.add(cardId);
-      return next;
-    });
-  };
-
   // --- 月の切り替え処理 ---
   const handleMonthChange = (offset) => {
     const [year, month] = currentMonth.split('-').map(Number);
@@ -1253,50 +1236,6 @@ export default function App() {
       return { ...card, spent, percentage, cycleEnd: cycle?.cycleEnd || null };
     });
   }, [cards, transactions, monthlyTransactions]);
-
-  // カードごとの「今年の累計・月平均」（カード管理タブの詳細表示用）
-  const cardYearlyStats = useMemo(() => {
-    const year = new Date().getFullYear();
-    const map = {};
-    cards.forEach((card) => {
-      const relevant = transactions.filter((t) => t.cardId === card.id && t.date.startsWith(String(year)));
-      const total = relevant.reduce((sum, t) => sum + Number(t.amount), 0);
-      const monthsWithData = new Set(relevant.map((t) => t.date.slice(0, 7))).size;
-      map[card.id] = { total, average: monthsWithData ? total / monthsWithData : 0 };
-    });
-    return map;
-  }, [cards, transactions]);
-
-  // カードごとの「通常より高め/少なめ」の控えめな注記（直近3ヶ月平均との比較、±20%以上のみ）
-  const cardVarianceNotes = useMemo(() => {
-    const [y, m] = currentMonth.split('-').map(Number);
-    const map = {};
-    cards.forEach((card) => {
-      const thisMonthSpent = monthlyTransactions
-        .filter((t) => t.cardId === card.id)
-        .reduce((sum, t) => sum + Number(t.amount), 0);
-      if (!thisMonthSpent) return;
-
-      let total = 0;
-      let count = 0;
-      for (let i = 1; i <= 3; i += 1) {
-        const d = new Date(y, m - 1 - i, 1);
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        const sum = transactions
-          .filter((t) => t.cardId === card.id && t.date.startsWith(key))
-          .reduce((s, t) => s + Number(t.amount), 0);
-        if (sum > 0) { total += sum; count += 1; }
-      }
-      if (!count) return;
-
-      const avg = total / count;
-      const diffPct = ((thisMonthSpent - avg) / avg) * 100;
-      if (Math.abs(diffPct) >= 20) {
-        map[card.id] = { diffPct, higher: diffPct > 0 };
-      }
-    });
-    return map;
-  }, [cards, monthlyTransactions, transactions, currentMonth]);
 
   // カテゴリ別支出集計
   const categoryStats = useMemo(() => {
@@ -2760,7 +2699,7 @@ export default function App() {
             {filterCardId !== 'all' && (
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 rounded-full pl-3 pr-1.5 py-1">
-                  {cards.find((c) => c.id === filterCardId)?.name || 'カード'}の明細
+                  {cards.find((c) => c.id === filterCardId)?.name || 'カード'}
                   <button
                     type="button"
                     onClick={() => setFilterCardId('all')}
@@ -2782,7 +2721,7 @@ export default function App() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="店舗名・メモで検索"
+                    placeholder="検索"
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl text-sm pl-9 pr-3 py-2.5 text-slate-800 focus:outline-none focus:border-slate-900"
                   />
                 </div>
@@ -2937,7 +2876,9 @@ export default function App() {
                             </p>
                             <div className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                               <div>{tx.date}</div>
-                              <div className="text-slate-600 font-medium truncate">{paymentLabel}</div>
+                              {!(filterCardId !== 'all' && tx.cardId === filterCardId) && (
+                                <div className="text-slate-600 font-medium truncate">{paymentLabel}</div>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -3310,11 +3251,7 @@ export default function App() {
         {/* --- タブ 5: カード管理（支払い予定を統合） --- */}
         {activeTab === 'cards' && (
           <div className="space-y-6 animate-fadeIn">
-            <div className="flex justify-between items-center">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">登録クレジットカード一覧</h2>
-                <p className="text-xs text-slate-500">カードの管理・追加・削除を行えます</p>
-              </div>
+            <div className="flex justify-end items-center">
               <button
                 onClick={() => {
                     setEditingCardId(null);
@@ -3324,28 +3261,24 @@ export default function App() {
                 className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 shadow-lg shadow-slate-900/30 transition-all"
               >
                 <Plus className="w-4 h-4" />
-                <span>新規カード追加</span>
+                <span>追加</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {cards.map((card) => {
                 const theme = CARD_THEMES[card.theme] || CARD_THEMES.purple;
-                const isExpanded = expandedCards.has(card.id);
                 const stats = cardMonthlyStats.find((c) => c.id === card.id);
                 const spent = stats?.spent || 0;
                 const percentage = stats?.percentage || 0;
                 const closingDate = stats?.cycleEnd ? new Date(`${stats.cycleEnd}T00:00:00`) : null;
-                const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-                const daysUntilClosing = closingDate ? Math.round((closingDate - todayStart) / 86400000) : null;
-                const nextPayment = paymentSchedule.find((entry) => entry.card.id === card.id);
                 return (
                   <div
                     key={card.id}
                     onClick={() => { setFilterCardId(card.id); setActiveTab('transactions'); }}
                     role="button"
                     tabIndex={0}
-                    className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4 cursor-pointer hover:border-slate-300 transition-colors"
+                    className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col space-y-4 cursor-pointer hover:border-slate-300 transition-colors"
                   >
                     {/* カード上部表示 */}
                     <div className="flex items-start justify-between">
@@ -3355,12 +3288,10 @@ export default function App() {
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-bold text-slate-900 text-base truncate">{card.name}</h3>
-                          <p className="text-xs text-slate-500">{card.brand} •••• {card.last4}</p>
-                          {closingDate && (
-                            <span className="inline-block mt-1.5 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
-                              {closingDate.getMonth() + 1}/{closingDate.getDate()}締め・あと{daysUntilClosing}日
-                            </span>
-                          )}
+                          <p className="text-xs text-slate-500">
+                            {card.brand} •••• {card.last4}
+                            {closingDate && `・${closingDate.getMonth() + 1}/${closingDate.getDate()}締め`}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
@@ -3375,7 +3306,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* 現在の利用額・使用率・次回支払い */}
+                    {/* 現在の利用額・使用率（支払い予定はホームに表示） */}
                     <div>
                       <p className="text-3xl font-bold text-slate-900">¥{spent.toLocaleString()}</p>
                       {card.limit ? (
@@ -3383,57 +3314,13 @@ export default function App() {
                           <div className="mt-2.5 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div className="h-full bg-slate-900 rounded-full" style={{ width: `${percentage}%` }} />
                           </div>
-                          <p className="mt-1.5 text-[11px] text-slate-500">限度額 ¥{card.limit.toLocaleString()} の {percentage}%</p>
+                          <p className="mt-1.5 text-[11px] text-slate-500">限度 ¥{card.limit.toLocaleString()}・{percentage}%</p>
                         </>
                       ) : (
-                        <p className="mt-1.5 text-[11px] text-slate-500">限度額 未設定</p>
-                      )}
-                      {nextPayment && (
-                        <p className="mt-2 text-xs font-semibold text-slate-700">
-                          次回支払い {nextPayment.paymentDate.getMonth() + 1}/{nextPayment.paymentDate.getDate()}
-                          <span className="text-slate-500 font-medium"> ・ ¥{nextPayment.amount.toLocaleString()}</span>
-                        </p>
+                        <p className="mt-1.5 text-[11px] text-slate-500">限度 未設定</p>
                       )}
                     </div>
 
-                    {!isExpanded && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); toggleCardExpanded(card.id); }}
-                        className="text-xs text-slate-900 hover:text-slate-700 font-medium text-left"
-                      >
-                        詳細を見る（引落口座・年間累計など）
-                      </button>
-                    )}
-
-                    {isExpanded && (
-                      <div onClick={(e) => e.stopPropagation()} className="space-y-3">
-                        {/* カード番号は下4桁のみ表示（フル桁・有効期限・CVV・名義は保持しない仕様） */}
-                        <div className="bg-slate-100 p-3.5 rounded-xl border border-slate-200">
-                          <span className="text-[10px] text-slate-400 block mb-0.5">カード番号（下4桁）</span>
-                          <span className="font-mono text-sm text-slate-800 tracking-wider">
-                            {maskCardNumber(card.last4)}
-                          </span>
-                        </div>
-
-                        {/* 補足情報: 引落口座・今年の累計/月平均・変化検知（控えめに1行ずつ） */}
-                        <div className="text-[11px] text-slate-400 space-y-0.5">
-                          {card.bankAccount && (
-                            <p>引落口座: <span className="text-slate-500">{card.bankAccount}</span></p>
-                          )}
-                          <p>
-                            今年の累計 ¥{(cardYearlyStats[card.id]?.total || 0).toLocaleString()}
-                            {' '}・ 月平均 ¥{Math.round(cardYearlyStats[card.id]?.average || 0).toLocaleString()}
-                          </p>
-                          {cardVarianceNotes[card.id] && (
-                            <p>
-                              {cardVarianceNotes[card.id].higher ? '通常より高め' : '通常より少なめ'}
-                              （平均{cardVarianceNotes[card.id].higher ? '+' : ''}{Math.round(cardVarianceNotes[card.id].diffPct)}%）
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 );
               })}
@@ -3444,7 +3331,6 @@ export default function App() {
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">支払い方法</h2>
-                  <p className="text-xs text-slate-500">デビットカード・現金などを追加できます</p>
                 </div>
                 <button
                   onClick={handleOpenAddPaymentMethod}
@@ -3491,8 +3377,7 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">定期支出（サブスクなど）</h2>
-                  <p className="text-xs text-slate-500">1回登録すると、毎月自動で明細に記録されます</p>
+                  <h2 className="text-lg font-bold text-slate-900">定期支出</h2>
                 </div>
                 <button
                   onClick={handleOpenAddRecurring}
