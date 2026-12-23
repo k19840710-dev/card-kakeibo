@@ -34,13 +34,3 @@ html, body {
     font-size: 16px !important;
   }
 }
-
-/* スマホ幅では全体を一回り小さく表示する（rem基準を14pxに）。
-   Tailwindの余白・文字サイズはremベースなので、モーダルや一覧も含め
-   全体が約87.5%に縮小される。入力欄の文字だけは上の16px指定が
-   優先されるため、iOS自動ズーム防止は維持される。 */
-@media (max-width: 640px) {
-  html {
-    font-size: 14px;
-  }
-}
