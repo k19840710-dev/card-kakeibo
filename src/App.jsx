@@ -3642,7 +3642,7 @@ export default function App() {
                   placeholder="例: 3500"
                   value={newTx.amount}
                   onChange={(e) => setNewTx({ ...newTx, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-900 font-bold text-base focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-900 font-bold text-base focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3652,7 +3652,7 @@ export default function App() {
                 <select
                   value={newTx.paymentMethodId}
                   onChange={(e) => setNewTx({ ...newTx, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3666,7 +3666,7 @@ export default function App() {
                   <select
                     value={newTx.cardId}
                     onChange={(e) => setNewTx({ ...newTx, cardId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -3687,7 +3687,7 @@ export default function App() {
                     required
                     value={newTx.date}
                     onChange={(e) => setNewTx({ ...newTx, date: e.target.value })}
-                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
@@ -3695,7 +3695,7 @@ export default function App() {
                   <select
                     value={newTx.category}
                     onChange={(e) => setNewTx({ ...newTx, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -3712,7 +3712,7 @@ export default function App() {
                   placeholder="例: セブンイレブン、Amazonなど"
                   value={newTx.merchant}
                   onChange={(e) => setNewTx({ ...newTx, merchant: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3724,7 +3724,7 @@ export default function App() {
                   placeholder="例: 誕生日プレゼント"
                   value={newTx.memo}
                   onChange={(e) => setNewTx({ ...newTx, memo: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3787,7 +3787,7 @@ export default function App() {
                   placeholder="例: 三井住友カード, 楽天ゴールドカード"
                   value={newCard.name}
                   onChange={(e) => setNewCard({ ...newCard, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3796,7 +3796,7 @@ export default function App() {
                 <select
                   value={newCard.brand}
                   onChange={(e) => setNewCard({ ...newCard, brand: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="VISA">VISA</option>
                   <option value="Mastercard">Mastercard</option>
@@ -3814,7 +3814,7 @@ export default function App() {
                   placeholder="1234"
                   value={newCard.last4}
                   onChange={(e) => setNewCard({ ...newCard, last4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-slate-900"
                 />
                 <p className="text-[11px] text-slate-400 mt-1.5">カード番号は下4桁のみ保存されます（フル桁・有効期限・セキュリティコード・名義は保存しません）</p>
               </div>
@@ -3844,7 +3844,7 @@ export default function App() {
                   placeholder="300000"
                   value={newCard.limit}
                   onChange={(e) => setNewCard({ ...newCard, limit: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3856,7 +3856,7 @@ export default function App() {
                     placeholder="例: 末日, 15日"
                     value={newCard.billingDay}
                     onChange={(e) => setNewCard({ ...newCard, billingDay: e.target.value })}
-                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
@@ -3866,7 +3866,7 @@ export default function App() {
                     placeholder="例: 27日, 10日"
                     value={newCard.paymentDay}
                     onChange={(e) => setNewCard({ ...newCard, paymentDay: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
               </div>
@@ -3877,7 +3877,7 @@ export default function App() {
                 <select
                   value={newCard.weekendAdjustment}
                   onChange={(e) => setNewCard({ ...newCard, weekendAdjustment: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="none">調整しない</option>
                   <option value="next">翌営業日にする</option>
@@ -3893,7 +3893,7 @@ export default function App() {
                   placeholder="例: 三井住友銀行"
                   value={newCard.bankAccount}
                   onChange={(e) => setNewCard({ ...newCard, bankAccount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3956,7 +3956,7 @@ export default function App() {
                   placeholder="例: Netflix、Spotifyなど"
                   value={newRecurring.name}
                   onChange={(e) => setNewRecurring({ ...newRecurring, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1.5 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1 leading-tight text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3968,7 +3968,7 @@ export default function App() {
                   placeholder="例: 1500"
                   value={newRecurring.amount}
                   onChange={(e) => setNewRecurring({ ...newRecurring, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1.5 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1 leading-tight text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -3977,7 +3977,7 @@ export default function App() {
                 <select
                   value={newRecurring.paymentMethodId}
                   onChange={(e) => setNewRecurring({ ...newRecurring, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3991,7 +3991,7 @@ export default function App() {
                   <select
                     value={newRecurring.cardId}
                     onChange={(e) => setNewRecurring({ ...newRecurring, cardId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -4009,7 +4009,7 @@ export default function App() {
                     placeholder="例: 1, 27, 末日"
                     value={newRecurring.dayOfMonth}
                     onChange={(e) => setNewRecurring({ ...newRecurring, dayOfMonth: e.target.value })}
-                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
@@ -4017,7 +4017,7 @@ export default function App() {
                   <select
                     value={newRecurring.category}
                     onChange={(e) => setNewRecurring({ ...newRecurring, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -4033,7 +4033,7 @@ export default function App() {
                   placeholder="例: 家族プラン"
                   value={newRecurring.memo}
                   onChange={(e) => setNewRecurring({ ...newRecurring, memo: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -4100,7 +4100,7 @@ export default function App() {
                   placeholder="例: 住信SBIネット銀行デビット"
                   value={newPaymentMethod.name}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1.5 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-1 leading-tight text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -4109,7 +4109,7 @@ export default function App() {
                 <select
                   value={newPaymentMethod.type}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, type: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="debit_card">デビットカード</option>
                   <option value="cash">現金</option>
