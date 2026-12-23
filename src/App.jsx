@@ -3604,7 +3604,7 @@ export default function App() {
       {isAddTransactionOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 pb-2.5 pt-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-slate-900" />
                 {editingTxId ? '利用明細の編集' : '利用明細の登録'}
@@ -3618,7 +3618,7 @@ export default function App() {
             </div>
 
             <form onSubmit={handleSaveTransaction} className="flex min-h-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
             {!editingTxId && !inCapabilityHost && (
               <button
                 type="button"
@@ -3635,24 +3635,24 @@ export default function App() {
 
               {/* 利用金額 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">利用金額 (円)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">利用金額 (円)</label>
                 <input
                   type="number"
                   required
                   placeholder="例: 3500"
                   value={newTx.amount}
                   onChange={(e) => setNewTx({ ...newTx, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-bold text-base focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-900 font-bold text-base focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               {/* 支払い方法選択（クレジットカードの場合のみ、下にカード選択が出る） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">支払い方法</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">支払い方法</label>
                 <select
                   value={newTx.paymentMethodId}
                   onChange={(e) => setNewTx({ ...newTx, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3662,11 +3662,11 @@ export default function App() {
 
               {(paymentMethods.find((m) => m.id === newTx.paymentMethodId)?.type ?? 'credit_card') === 'credit_card' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">カード</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カード</label>
                   <select
                     value={newTx.cardId}
                     onChange={(e) => setNewTx({ ...newTx, cardId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -3681,21 +3681,21 @@ export default function App() {
                   スマホでは縦積みにして回避する。 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">利用日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">利用日</label>
                   <input
                     type="date"
                     required
                     value={newTx.date}
                     onChange={(e) => setNewTx({ ...newTx, date: e.target.value })}
-                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">カテゴリ</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カテゴリ</label>
                   <select
                     value={newTx.category}
                     onChange={(e) => setNewTx({ ...newTx, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -3706,41 +3706,41 @@ export default function App() {
 
               {/* 店舗名 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">店舗名</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">店舗名</label>
                 <input
                   type="text"
                   placeholder="例: セブンイレブン、Amazonなど"
                   value={newTx.merchant}
                   onChange={(e) => setNewTx({ ...newTx, merchant: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               {/* メモ（自由記述） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">メモ（任意）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">メモ（任意）</label>
                 <input
                   type="text"
                   placeholder="例: 誕生日プレゼント"
                   value={newTx.memo}
                   onChange={(e) => setNewTx({ ...newTx, memo: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               </div>
-              <div className="shrink-0 space-y-2.5 border-t border-slate-200 px-4 pb-4 pt-2.5">
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseTransactionModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
+                  className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
+                  className="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingTxId ? '更新する' : '保存する'}
                 </button>
@@ -3749,7 +3749,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeleteTransaction(editingTxId)}
-                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
+                  className="w-full py-2 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   この明細を削除する
                 </button>
@@ -3764,7 +3764,7 @@ export default function App() {
       {isAddCardOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 pb-2.5 pt-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-slate-900" />
                 {editingCardId ? 'カード情報を編集' : '新しいカードを追加'}
@@ -3778,25 +3778,25 @@ export default function App() {
             </div>
 
             <form onSubmit={handleSaveCard} className="flex min-h-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">カード名</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">カード名</label>
                 <input
                   type="text"
                   required
                   placeholder="例: 三井住友カード, 楽天ゴールドカード"
                   value={newCard.name}
                   onChange={(e) => setNewCard({ ...newCard, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">国際ブランド</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">国際ブランド</label>
                 <select
                   value={newCard.brand}
                   onChange={(e) => setNewCard({ ...newCard, brand: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="VISA">VISA</option>
                   <option value="Mastercard">Mastercard</option>
@@ -3806,7 +3806,7 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">カード番号（下4桁）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">カード番号（下4桁）</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -3814,14 +3814,14 @@ export default function App() {
                   placeholder="1234"
                   value={newCard.last4}
                   onChange={(e) => setNewCard({ ...newCard, last4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm font-mono tracking-wider focus:outline-none focus:border-slate-900"
                 />
                 <p className="text-[11px] text-slate-400 mt-1.5">カード番号は下4桁のみ保存されます（フル桁・有効期限・セキュリティコード・名義は保存しません）</p>
               </div>
 
               {/* カードテーマ色設定 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">カードデザインカラー</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">カードデザインカラー</label>
                 <div className="grid grid-cols-5 gap-2">
                   {Object.keys(CARD_THEMES).map((key) => (
                     <button
@@ -3838,46 +3838,46 @@ export default function App() {
 
               {/* 利用限度額 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">月間利用限度額 (円)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">月間利用限度額 (円)</label>
                 <input
                   type="number"
                   placeholder="300000"
                   value={newCard.limit}
                   onChange={(e) => setNewCard({ ...newCard, limit: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">締め日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">締め日</label>
                   <input
                     type="text"
                     placeholder="例: 末日, 15日"
                     value={newCard.billingDay}
                     onChange={(e) => setNewCard({ ...newCard, billingDay: e.target.value })}
-                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">引き落とし日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">引き落とし日</label>
                   <input
                     type="text"
                     placeholder="例: 27日, 10日"
                     value={newCard.paymentDay}
                     onChange={(e) => setNewCard({ ...newCard, paymentDay: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
               </div>
 
               {/* 支払日が土日の場合の調整 */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">支払日が土日の場合</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">支払日が土日の場合</label>
                 <select
                   value={newCard.weekendAdjustment}
                   onChange={(e) => setNewCard({ ...newCard, weekendAdjustment: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="none">調整しない</option>
                   <option value="next">翌営業日にする</option>
@@ -3887,29 +3887,29 @@ export default function App() {
 
               {/* 引落口座（任意） */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">引落口座（任意）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">引落口座（任意）</label>
                 <input
                   type="text"
                   placeholder="例: 三井住友銀行"
                   value={newCard.bankAccount}
                   onChange={(e) => setNewCard({ ...newCard, bankAccount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
 </div>
-              <div className="shrink-0 space-y-2.5 border-t border-slate-200 px-4 pb-4 pt-2.5">
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseCardModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
+                  className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
+                  className="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingCardId ? '更新する' : '登録する'}
                 </button>
@@ -3918,7 +3918,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeleteCard(editingCardId)}
-                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
+                  className="w-full py-2 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   このカードを削除する
                 </button>
@@ -3933,7 +3933,7 @@ export default function App() {
       {isRecurringModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 pb-2.5 pt-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Repeat className="w-5 h-5 text-slate-900" />
                 {editingRecurringId ? '定期支出を編集' : '定期支出を追加'}
@@ -3947,37 +3947,37 @@ export default function App() {
             </div>
 
             <form onSubmit={handleSaveRecurring} className="flex min-h-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">名称</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">名称</label>
                 <input
                   type="text"
                   required
                   placeholder="例: Netflix、Spotifyなど"
                   value={newRecurring.name}
                   onChange={(e) => setNewRecurring({ ...newRecurring, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">金額 (円)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">金額 (円)</label>
                 <input
                   type="number"
                   required
                   placeholder="例: 1500"
                   value={newRecurring.amount}
                   onChange={(e) => setNewRecurring({ ...newRecurring, amount: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-slate-900 font-bold text-lg focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">支払い方法</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">支払い方法</label>
                 <select
                   value={newRecurring.paymentMethodId}
                   onChange={(e) => setNewRecurring({ ...newRecurring, paymentMethodId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   {[...paymentMethods].filter((m) => m.isActive !== false).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
@@ -3987,11 +3987,11 @@ export default function App() {
 
               {(paymentMethods.find((m) => m.id === newRecurring.paymentMethodId)?.type ?? 'credit_card') === 'credit_card' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">カード</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カード</label>
                   <select
                     value={newRecurring.cardId}
                     onChange={(e) => setNewRecurring({ ...newRecurring, cardId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {cards.map((c) => (
                       <option key={c.id} value={c.id}>{c.name} ({c.brand})</option>
@@ -4002,22 +4002,22 @@ export default function App() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">毎月の支払日</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">毎月の支払日</label>
                   <input
                     type="text"
                     required
                     placeholder="例: 1, 27, 末日"
                     value={newRecurring.dayOfMonth}
                     onChange={(e) => setNewRecurring({ ...newRecurring, dayOfMonth: e.target.value })}
-                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">カテゴリ</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">カテゴリ</label>
                   <select
                     value={newRecurring.category}
                     onChange={(e) => setNewRecurring({ ...newRecurring, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -4027,13 +4027,13 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">メモ（任意）</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">メモ（任意）</label>
                 <input
                   type="text"
                   placeholder="例: 家族プラン"
                   value={newRecurring.memo}
                   onChange={(e) => setNewRecurring({ ...newRecurring, memo: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
@@ -4042,18 +4042,18 @@ export default function App() {
               </p>
 
 </div>
-              <div className="shrink-0 space-y-2.5 border-t border-slate-200 px-4 pb-4 pt-2.5">
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseRecurringModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
+                  className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
+                  className="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingRecurringId ? '更新する' : '登録する'}
                 </button>
@@ -4062,7 +4062,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeleteRecurring(editingRecurringId)}
-                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
+                  className="w-full py-2 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   この定期支出を削除する
                 </button>
@@ -4077,7 +4077,7 @@ export default function App() {
       {isPaymentMethodModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 pb-2.5 pt-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-slate-900" />
                 {editingPaymentMethodId ? '支払い方法を編集' : '支払い方法を追加'}
@@ -4091,25 +4091,25 @@ export default function App() {
             </div>
 
             <form onSubmit={handleSavePaymentMethod} className="flex min-h-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">名称</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">名称</label>
                 <input
                   type="text"
                   required
                   placeholder="例: 住信SBIネット銀行デビット"
                   value={newPaymentMethod.name}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-slate-900 text-sm focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">種類</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">種類</label>
                 <select
                   value={newPaymentMethod.type}
                   onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, type: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                 >
                   <option value="debit_card">デビットカード</option>
                   <option value="cash">現金</option>
@@ -4120,18 +4120,18 @@ export default function App() {
               </div>
 
 </div>
-              <div className="shrink-0 space-y-2.5 border-t border-slate-200 px-4 pb-4 pt-2.5">
+              <div className="shrink-0 space-y-3 border-t border-slate-200 px-5 pb-5 pt-3">
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleCloseExtraPaymentMethodModal}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
+                  className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-100"
                 >
                   キャンセル
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
+                  className="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm shadow-lg shadow-slate-900/30"
                 >
                   {editingPaymentMethodId ? '更新する' : '登録する'}
                 </button>
@@ -4140,7 +4140,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleDeletePaymentMethod(editingPaymentMethodId)}
-                  className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
+                  className="w-full py-2 rounded-xl border border-red-200 text-red-600 font-medium text-sm hover:bg-red-50 transition-colors"
                 >
                   この支払い方法を削除する
                 </button>
