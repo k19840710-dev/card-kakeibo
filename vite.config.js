@@ -26,6 +26,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // cacheId を変えると旧プリキャッシュが破棄され、新しいキャッシュに切り替わる
+        cacheId: 'card-kakeibo-v2',
         globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
         skipWaiting: true,
         clientsClaim: true,

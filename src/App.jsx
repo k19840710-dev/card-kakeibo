@@ -742,6 +742,113 @@ function PeriodNavigator({ label, onPrev, onNext, prevTitle, nextTitle }) {
   );
 }
 
+// アプリ内カレンダーピッカー。iOSネイティブの日付選択はモーダルと重なって
+// 見づらいため、モーダルのスクロール領域内に展開する月表示に置き換える。
+// value / onChange は 'YYYY-MM-DD' 文字列。
+function DatePicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const parsed = /^(\d{4})-(\d{2})-(\d{2})$/.test(value || '')
+    ? value.split('-').map(Number)
+    : null;
+  const today = new Date();
+  const [viewYear, setViewYear] = useState(parsed ? parsed[0] : today.getFullYear());
+  const [viewMonth, setViewMonth] = useState(parsed ? parsed[1] - 1 : today.getMonth());
+
+  const toggle = () => {
+    if (!open && parsed) {
+      setViewYear(parsed[0]);
+      setViewMonth(parsed[1] - 1);
+    }
+    setOpen(!open);
+  };
+  const moveMonth = (delta) => {
+    const d = new Date(viewYear, viewMonth + delta, 1);
+    setViewYear(d.getFullYear());
+    setViewMonth(d.getMonth());
+  };
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const cells = [
+    ...Array.from({ length: firstDay }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  const isSelected = (day) =>
+    parsed && parsed[0] === viewYear && parsed[1] === viewMonth + 1 && parsed[2] === day;
+  const isToday = (day) =>
+    today.getFullYear() === viewYear && today.getMonth() === viewMonth && today.getDate() === day;
+  const pick = (day) => {
+    const mm = String(viewMonth + 1).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    onChange(`${viewYear}-${mm}-${dd}`);
+    setOpen(false);
+  };
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={toggle}
+        className="flex w-full items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 h-[34px] py-0 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+      >
+        <span>{parsed ? `${parsed[0]}/${String(parsed[1]).padStart(2, '0')}/${String(parsed[2]).padStart(2, '0')}` : '日付を選択'}</span>
+        <Calendar className="w-4 h-4 text-slate-500" />
+      </button>
+      {open && (
+        <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => moveMonth(-1)}
+              className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+              aria-label="前月"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="text-sm font-bold text-slate-900">
+              {viewYear}年{viewMonth + 1}月
+            </span>
+            <button
+              type="button"
+              onClick={() => moveMonth(1)}
+              className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+              aria-label="翌月"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
+            {['日', '月', '火', '水', '木', '金', '土'].map((w) => (
+              <span key={w} className="py-1">{w}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 text-center">
+            {cells.map((day, i) =>
+              day === null ? (
+                <span key={`empty-${i}`} />
+              ) : (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => pick(day)}
+                  className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-sm ${
+                    isSelected(day)
+                      ? 'bg-slate-900 font-bold text-white'
+                      : isToday(day)
+                        ? 'font-bold text-slate-900 ring-1 ring-slate-300 hover:bg-slate-100'
+                        : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {day}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   // 現在選択されている年月 (YYYY-MM) — 実際の今日の日付から算出
   const [currentMonth, setCurrentMonth] = useState(currentMonthKey);
@@ -3602,7 +3709,7 @@ export default function App() {
 
       {/* 4. モーダル: 利用明細の記録 */}
       {isAddTransactionOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -3662,18 +3769,14 @@ export default function App() {
               )}
 
               {/* 利用日 & カテゴリ */}
-              {/* iOS Safari の <input type="date"> は CSS で幅を縮められない内部レイアウトを
-                  持つため、横並び(2カラム)にすると隣のカテゴリ欄に重なってしまう。
-                  スマホでは縦積みにして回避する。 */}
+              {/* 日付はアプリ内カレンダーピッカー（iOSネイティブ選択はモーダルと重なるため）。
+                  展開時はモーダル内のスクロール領域に収まる。 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-600 mb-2">利用日</label>
-                  <input
-                    type="date"
-                    required
+                  <DatePicker
                     value={newTx.date}
-                    onChange={(e) => setNewTx({ ...newTx, date: e.target.value })}
-                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 h-[34px] py-0 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
+                    onChange={(date) => setNewTx({ ...newTx, date })}
                   />
                 </div>
                 <div className="min-w-0">
