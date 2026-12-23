@@ -3602,8 +3602,8 @@ export default function App() {
 
       {/* 4. モーダル: 利用明細の記録 */}
       {isAddTransactionOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 py-8 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[88dvh] flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-slate-900" />
@@ -3762,8 +3762,8 @@ export default function App() {
 
       {/* 5. モーダル: カードの登録・編集 */}
       {isAddCardOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 py-8 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[88dvh] flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-slate-900" />
@@ -3931,8 +3931,8 @@ export default function App() {
 
       {/* 5.5 モーダル: 定期支出（サブスクなど）の登録・編集 */}
       {isRecurringModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 py-8 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[88dvh] flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Repeat className="w-5 h-5 text-slate-900" />
@@ -4075,8 +4075,8 @@ export default function App() {
 
       {/* 5.6 モーダル: 支払い方法（デビットカード・現金など）の登録・編集 */}
       {isPaymentMethodModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 py-8 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[88dvh] flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-slate-900" />
