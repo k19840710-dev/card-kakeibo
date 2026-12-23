@@ -742,136 +742,6 @@ function PeriodNavigator({ label, onPrev, onNext, prevTitle, nextTitle }) {
   );
 }
 
-// アプリ内カレンダーピッカー。iOSネイティブの日付選択はモーダルと重なって
-// 見づらいため、モーダルのスクロール領域内に展開する月表示に置き換える。
-// value / onChange は 'YYYY-MM-DD' 文字列。
-function DatePicker({ value, onChange }) {
-  const [open, setOpen] = useState(false);
-  const parsed = /^(\d{4})-(\d{2})-(\d{2})$/.test(value || '')
-    ? value.split('-').map(Number)
-    : null;
-  const today = new Date();
-  const [viewYear, setViewYear] = useState(parsed ? parsed[0] : today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(parsed ? parsed[1] - 1 : today.getMonth());
-
-  const toggle = () => {
-    if (!open && parsed) {
-      setViewYear(parsed[0]);
-      setViewMonth(parsed[1] - 1);
-    }
-    setOpen(!open);
-  };
-  const moveMonth = (delta) => {
-    const d = new Date(viewYear, viewMonth + delta, 1);
-    setViewYear(d.getFullYear());
-    setViewMonth(d.getMonth());
-  };
-  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
-  const cellCount = Math.ceil((firstDay + daysInMonth) / 7) * 7;
-  // 前後月の日付も薄く表示して、週の並びを途切れさせない。
-  const cells = Array.from({ length: cellCount }, (_, i) => {
-    const day = i - firstDay + 1;
-    if (day < 1) return { day: daysInPrevMonth + day, monthOffset: -1 };
-    if (day > daysInMonth) return { day: day - daysInMonth, monthOffset: 1 };
-    return { day, monthOffset: 0 };
-  });
-  const cellDate = ({ day, monthOffset }) =>
-    new Date(viewYear, viewMonth + monthOffset, day);
-  const isSelected = (cell) => {
-    if (!parsed) return false;
-    const d = cellDate(cell);
-    return parsed[0] === d.getFullYear() && parsed[1] === d.getMonth() + 1 && parsed[2] === d.getDate();
-  };
-  const isToday = (cell) => {
-    const d = cellDate(cell);
-    return today.getFullYear() === d.getFullYear() && today.getMonth() === d.getMonth() && today.getDate() === d.getDate();
-  };
-  const pick = (cell) => {
-    const d = cellDate(cell);
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    onChange(`${d.getFullYear()}-${mm}-${dd}`);
-    setOpen(false);
-  };
-
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={toggle}
-        className="flex w-full items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 h-[34px] py-0 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
-      >
-        <span>{parsed ? `${parsed[0]}/${String(parsed[1]).padStart(2, '0')}/${String(parsed[2]).padStart(2, '0')}` : '日付を選択'}</span>
-        <Calendar className="w-4 h-4 text-slate-500" />
-      </button>
-      {open && (
-        <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm">
-          <div className="mb-1.5 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => moveMonth(-1)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 active:bg-slate-200"
-              aria-label="前月"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <span className="text-base font-bold tracking-wide text-slate-900">
-              {viewYear}年{viewMonth + 1}月
-            </span>
-            <button
-              type="button"
-              onClick={() => moveMonth(1)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 active:bg-slate-200"
-              aria-label="翌月"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-          <div className="grid grid-cols-7 text-center text-xs font-bold">
-            {['日', '月', '火', '水', '木', '金', '土'].map((w, i) => (
-              <span
-                key={w}
-                className={`py-1.5 ${i === 0 ? 'text-rose-500' : i === 6 ? 'text-blue-500' : 'text-slate-500'}`}
-              >
-                {w}
-              </span>
-            ))}
-          </div>
-          <div className="grid grid-cols-7 gap-0.5 text-center">
-            {cells.map((cell, i) => {
-              const selected = isSelected(cell);
-              const todayCell = isToday(cell);
-              const weekday = i % 7;
-              const weekendColor =
-                weekday === 0 ? 'text-rose-600' : weekday === 6 ? 'text-blue-600' : 'text-slate-800';
-              return (
-                <button
-                  key={`${cell.monthOffset}-${cell.day}`}
-                  type="button"
-                  onClick={() => pick(cell)}
-                  aria-pressed={selected}
-                  aria-label={`${cellDate(cell).getFullYear()}年${cellDate(cell).getMonth() + 1}月${cell.day}日`}
-                  className={`flex h-10 w-full items-center justify-center rounded-lg text-[15px] tabular-nums transition-colors ${
-                    selected
-                      ? `bg-slate-900 font-bold text-white ${todayCell ? 'ring-2 ring-inset ring-slate-300' : ''}`
-                      : `${cell.monthOffset === 0 ? weekendColor : 'text-slate-300'} ${
-                          todayCell ? 'font-bold ring-2 ring-inset ring-slate-900' : 'font-medium'
-                        } hover:bg-slate-100 active:bg-slate-200`
-                  }`}
-                >
-                  {cell.day}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function App() {
   // 現在選択されている年月 (YYYY-MM) — 実際の今日の日付から算出
   const [currentMonth, setCurrentMonth] = useState(currentMonthKey);
@@ -3792,14 +3662,18 @@ export default function App() {
               )}
 
               {/* 利用日 & カテゴリ */}
-              {/* 日付はアプリ内カレンダーピッカー（iOSネイティブ選択はモーダルと重なるため）。
-                  展開時はモーダル内のスクロール領域に収まる。 */}
+              {/* iOS Safari の <input type="date"> は CSS で幅を縮められない内部レイアウトを
+                  持つため、横並び(2カラム)にすると隣のカテゴリ欄に重なってしまう。
+                  スマホでは縦積みにして回避する。 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-600 mb-2">利用日</label>
-                  <DatePicker
+                  <input
+                    type="date"
+                    required
                     value={newTx.date}
-                    onChange={(date) => setNewTx({ ...newTx, date })}
+                    onChange={(e) => setNewTx({ ...newTx, date: e.target.value })}
+                    className="w-full min-w-0 appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 h-[34px] py-0 leading-tight text-slate-800 text-sm focus:outline-none focus:border-slate-900"
                   />
                 </div>
                 <div className="min-w-0">
