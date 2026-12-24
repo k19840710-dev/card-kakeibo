@@ -90,6 +90,7 @@ html, body {
     background: #cbd5e1; /* slate-300 */
   }
   .sheet-grab-inset { margin: -16px auto -18px; }
+  .sheet-drag-area { touch-action: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet-panel { animation: none; }

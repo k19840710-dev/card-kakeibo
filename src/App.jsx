@@ -555,7 +555,8 @@ function AnimatedBar({ percentage, colorClass, index = 0 }) {
 }
 
 // ボトムシートのグラブバー（スマホ幅のみ表示）。グラブバー周辺と
-// タイトル行を下に払うと閉じ、少しだけ引いて離すと元の位置に戻る。
+// タイトル行、さらに中身が一番上のときは本文からでも下に払って閉じられる。
+// 少しだけ引いて離すと元の位置に戻る。
 function SheetGrab({ onClose, inset = false }) {
   const zoneRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -565,36 +566,59 @@ function SheetGrab({ onClose, inset = false }) {
     if (!zone) return undefined;
     const panel = zone.closest('.sheet-panel');
     if (!panel) return undefined;
-    // ドラッグ範囲はグラブバー周辺＋その次の要素（タイトル行）
-    const targets = [zone, panel.children[1]].filter(Boolean);
+    const header = panel.children[1];
+    if (header) header.classList.add('sheet-drag-area');
     let startY = null;
     let startTime = 0;
     let lastY = 0;
     let lastTime = 0;
+    let dragging = false;
+    const scrollableOf = (el) => {
+      let node = el;
+      while (node && node !== panel) {
+        if (node.scrollHeight > node.clientHeight + 1) {
+          const style = window.getComputedStyle(node);
+          if (style.overflowY === 'auto' || style.overflowY === 'scroll') return node;
+        }
+        node = node.parentElement;
+      }
+      return panel.scrollHeight > panel.clientHeight + 1 ? panel : null;
+    };
     const onStart = (e) => {
       if (window.innerWidth >= 640) return;
       if (e.target.closest('button, input, select, textarea, a')) return;
+      const inHeader = zone.contains(e.target) || (header && header.contains(e.target));
+      if (!inHeader) {
+        const scroller = scrollableOf(e.target);
+        if (scroller && scroller.scrollTop > 0) return;
+      }
       startY = e.touches[0].clientY;
       lastY = startY;
       startTime = e.timeStamp;
       lastTime = e.timeStamp;
+      dragging = false;
       panel.style.transition = 'none';
     };
     const onMove = (e) => {
       if (startY === null) return;
       const y = e.touches[0].clientY;
-      const dy = Math.max(0, y - startY);
-      if (dy > 0) e.preventDefault();
-      panel.style.transform = `translateY(${dy}px)`;
+      const dy = y - startY;
+      if (!dragging && dy > 6) dragging = true;
+      if (dragging && dy > 0) {
+        e.preventDefault();
+        panel.style.transform = `translateY(${dy}px)`;
+      }
       lastY = y;
       lastTime = e.timeStamp;
     };
-    const onEnd = (e) => {
+    const onEnd = () => {
       if (startY === null) return;
       const dy = Math.max(0, lastY - startY);
-      const velocity = (lastY - startY) / Math.max(1, lastTime - startTime);
+      const velocity = dy / Math.max(1, lastTime - startTime);
+      const shouldClose = dragging && (dy > 48 || (dy > 24 && velocity > 0.35));
       startY = null;
-      if (dy > 80 || (dy > 36 && velocity > 0.45)) {
+      dragging = false;
+      if (shouldClose) {
         panel.style.transform = '';
         panel.style.transition = '';
         onCloseRef.current();
@@ -603,19 +627,15 @@ function SheetGrab({ onClose, inset = false }) {
         panel.style.transform = '';
       }
     };
-    targets.forEach((el) => {
-      el.addEventListener('touchstart', onStart, { passive: true });
-      el.addEventListener('touchmove', onMove, { passive: false });
-      el.addEventListener('touchend', onEnd);
-      el.addEventListener('touchcancel', onEnd);
-    });
+    panel.addEventListener('touchstart', onStart, { passive: true });
+    panel.addEventListener('touchmove', onMove, { passive: false });
+    panel.addEventListener('touchend', onEnd);
+    panel.addEventListener('touchcancel', onEnd);
     return () => {
-      targets.forEach((el) => {
-        el.removeEventListener('touchstart', onStart);
-        el.removeEventListener('touchmove', onMove);
-        el.removeEventListener('touchend', onEnd);
-        el.removeEventListener('touchcancel', onEnd);
-      });
+      panel.removeEventListener('touchstart', onStart);
+      panel.removeEventListener('touchmove', onMove);
+      panel.removeEventListener('touchend', onEnd);
+      panel.removeEventListener('touchcancel', onEnd);
     };
   }, []);
   return (
