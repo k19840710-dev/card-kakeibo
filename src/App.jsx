@@ -619,9 +619,21 @@ function SheetGrab({ onClose, inset = false }) {
       startY = null;
       dragging = false;
       if (shouldClose) {
-        panel.style.transform = '';
-        panel.style.transition = '';
-        onCloseRef.current();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          panel.style.transform = '';
+          panel.style.transition = '';
+          onCloseRef.current();
+        } else {
+          // 離した位置から画面下まで滑って消えてから閉じる
+          const backdrop = panel.parentElement;
+          panel.style.transition = 'transform 0.28s cubic-bezier(0.32, 0.72, 0, 1)';
+          panel.style.transform = 'translateY(100%)';
+          if (backdrop) {
+            backdrop.style.transition = 'opacity 0.28s ease';
+            backdrop.style.opacity = '0';
+          }
+          window.setTimeout(() => onCloseRef.current(), 270);
+        }
       } else {
         panel.style.transition = 'transform 0.25s ease';
         panel.style.transform = '';
