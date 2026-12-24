@@ -63,3 +63,29 @@ html, body {
   .chart-bar-grow, .chart-donut-in { animation: none; }
   .anim-bar { transition: none; }
 }
+
+/* ボトムシート（スマホ幅のみ。640px以上は中央モーダルのまま） */
+.sheet-grab { display: none; }
+@media (max-width: 639px) {
+  @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-panel {
+    animation: sheet-up 0.32s cubic-bezier(0.22, 0.8, 0.3, 1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sheet-panel-padded { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+  .sheet-grab {
+    display: block;
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: #cbd5e1; /* slate-300 */
+    margin: 8px auto 0;
+    flex-shrink: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+  .sheet-grab-inset { margin: -10px auto -8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel { animation: none; }
+}

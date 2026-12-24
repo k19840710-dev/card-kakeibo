@@ -554,6 +554,47 @@ function AnimatedBar({ percentage, colorClass, index = 0 }) {
   );
 }
 
+// ボトムシートのグラブバー（スマホ幅のみ表示）。下に払うと閉じ、
+// 少しだけ引いて離すと元の位置に戻る。
+function SheetGrab({ onClose, inset = false }) {
+  const startYRef = useRef(null);
+  const panelOf = (e) => e.currentTarget.closest('.sheet-panel');
+  const handleTouchStart = (e) => {
+    startYRef.current = e.touches[0].clientY;
+    const panel = panelOf(e);
+    if (panel) panel.style.transition = 'none';
+  };
+  const handleTouchMove = (e) => {
+    if (startYRef.current === null) return;
+    const dy = Math.max(0, e.touches[0].clientY - startYRef.current);
+    const panel = panelOf(e);
+    if (panel) panel.style.transform = `translateY(${dy}px)`;
+  };
+  const handleTouchEnd = (e) => {
+    if (startYRef.current === null) return;
+    const dy = Math.max(0, e.changedTouches[0].clientY - startYRef.current);
+    startYRef.current = null;
+    const panel = panelOf(e);
+    if (dy > 90) {
+      if (panel) { panel.style.transform = ''; panel.style.transition = ''; }
+      onClose();
+    } else if (panel) {
+      panel.style.transition = 'transform 0.25s ease';
+      panel.style.transform = '';
+    }
+  };
+  return (
+    <div
+      aria-hidden="true"
+      className={`sheet-grab${inset ? ' sheet-grab-inset' : ''}`}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+    />
+  );
+}
+
 // 同じ日付の明細同士を並べる際に使う、実際の時刻の目安（ミリ秒）。
 // Gmail取込みはメール受信時刻（gmailReceivedAt）を持っているのでそれを使う。
 // 手動入力・OCR取込みは時刻を持たないが、ドキュメントIDが `t-<作成時刻のミリ秒>...`
@@ -3566,9 +3607,10 @@ export default function App() {
 
       {/* 4. モーダル: 利用明細の記録 */}
       {isAddTransactionOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <SheetGrab onClose={handleCloseTransactionModal} />
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-slate-900" />
                 {editingTxId ? '利用明細の編集' : '利用明細の登録'}
@@ -3712,9 +3754,10 @@ export default function App() {
 
       {/* 5. モーダル: カードの登録・編集 */}
       {isAddCardOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <SheetGrab onClose={handleCloseCardModal} />
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-slate-900" />
                 {editingCardId ? 'カード情報を編集' : '新しいカードを追加'}
@@ -3880,9 +3923,10 @@ export default function App() {
 
       {/* 5.5 モーダル: 定期支出（サブスクなど）の登録・編集 */}
       {isRecurringModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <SheetGrab onClose={handleCloseRecurringModal} />
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Repeat className="w-5 h-5 text-slate-900" />
                 {editingRecurringId ? '定期支出を編集' : '定期支出を追加'}
@@ -4024,9 +4068,10 @@ export default function App() {
 
       {/* 5.6 モーダル: 支払い方法（デビットカード・現金など）の登録・編集 */}
       {isPaymentMethodModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-5">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
+            <SheetGrab onClose={handleCloseExtraPaymentMethodModal} />
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-slate-900" />
                 {editingPaymentMethodId ? '支払い方法を編集' : '支払い方法を追加'}
@@ -4113,8 +4158,9 @@ export default function App() {
 
       {/* 7. モーダル: 自動検出できなかった時に、読み取れた生テキストを見せる */}
       {ocrRawText && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel sheet-panel-padded rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto">
+            <SheetGrab onClose={() => setOcrRawText(null)} inset />
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-slate-900" />
@@ -4149,8 +4195,9 @@ export default function App() {
 
       {/* 8. モーダル: 画像読み取り結果の確認 */}
       {ocrReview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel sheet-panel-padded rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto">
+            <SheetGrab onClose={() => setOcrReview(null)} inset />
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-slate-900" />
@@ -4255,8 +4302,9 @@ export default function App() {
 
       {/* 9. モーダル: 確認待ちの利用通知（Gmail自動取込みが確信を持てなかったもの） */}
       {isPendingReviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel sheet-panel-padded rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto">
+            <SheetGrab onClose={() => setIsPendingReviewOpen(false)} inset />
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Inbox className="w-5 h-5 text-amber-600" />
@@ -4372,8 +4420,9 @@ export default function App() {
 
       {/* 10. モーダル: カテゴリ別支出の詳細（月間/年間分析のカテゴリ行タップで開く） */}
       {isCategoryDrilldownOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel sheet-panel-padded rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto">
+            <SheetGrab onClose={() => setIsCategoryDrilldownOpen(false)} inset />
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 {(() => {
@@ -4482,8 +4531,9 @@ export default function App() {
 
       {/* 11. モーダル: アカウント（クラウド同期） */}
       {isAccountModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 max-h-[88vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel sheet-panel-padded rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto">
+            <SheetGrab onClose={() => setIsAccountModalOpen(false)} inset />
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Cloud className="w-5 h-5 text-slate-900" />
@@ -4591,8 +4641,9 @@ export default function App() {
 
 
       {confirmDialog && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white border border-slate-200 sheet-panel sheet-panel-padded rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5 max-h-[92dvh] overflow-y-auto">
+            <SheetGrab onClose={() => closeConfirmDialog(false)} inset />
             <p className="text-sm text-slate-800 leading-relaxed">{confirmDialog.message}</p>
             <div className="flex gap-3">
               <button
