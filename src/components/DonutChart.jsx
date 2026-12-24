@@ -46,7 +46,7 @@ export default function DonutChart({ slices, centerLabel, centerValue, showLegen
 
   return (
     <div className={`flex ${showLegend ? 'flex-col sm:flex-row items-center gap-6' : 'justify-center'}`}>
-      <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <div className="relative shrink-0 chart-donut-in" style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
           <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#e2e8f0" strokeWidth={strokeWidth} />
           {segments.map((seg) => (

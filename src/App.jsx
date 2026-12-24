@@ -509,6 +509,51 @@ function formatSignedYen(amount) {
   return n < 0 ? `−¥${Math.abs(n).toLocaleString()}` : `¥${n.toLocaleString()}`;
 }
 
+// 金額のカウントアップ表示（表示時と値の変化時に約0.8秒）。
+// 動きを減らす設定の環境では即時に最終値を出す。
+function CountUpYen({ value }) {
+  const target = Number(value) || 0;
+  const [display, setDisplay] = useState(0);
+  const fromRef = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fromRef.current = target;
+      setDisplay(target);
+      return undefined;
+    }
+    const from = fromRef.current;
+    let raf;
+    let start;
+    const step = (now) => {
+      if (!start) start = now;
+      const progress = Math.min((now - start) / 800, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(from + (target - from) * eased);
+      fromRef.current = current;
+      setDisplay(current);
+      if (progress < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return <>¥{display.toLocaleString()}</>;
+}
+
+// 横バー。表示時に0から本来の幅まで伸びる（indexで少しずつ遅らせる）。
+function AnimatedBar({ percentage, colorClass, index = 0 }) {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setWidth(percentage));
+    return () => cancelAnimationFrame(raf);
+  }, [percentage]);
+  return (
+    <div
+      className={`anim-bar h-full rounded-full ${colorClass}`}
+      style={{ width: `${width}%`, transitionDelay: `${Math.min(index, 8) * 60}ms` }}
+    />
+  );
+}
+
 // 同じ日付の明細同士を並べる際に使う、実際の時刻の目安（ミリ秒）。
 // Gmail取込みはメール受信時刻（gmailReceivedAt）を持っているのでそれを使う。
 // 手動入力・OCR取込みは時刻を持たないが、ドキュメントIDが `t-<作成時刻のミリ秒>...`
@@ -2453,8 +2498,8 @@ export default function App() {
                 <Wallet className="w-4 h-4 text-slate-900" />
                 今月の支出
               </h2>
-              <div className="text-4xl sm:text-5xl font-extrabold text-slate-900">
-                ¥{totalMonthlyAmount.toLocaleString()}
+              <div className="text-4xl sm:text-5xl font-extrabold text-slate-900 tabular-nums">
+                <CountUpYen value={totalMonthlyAmount} />
               </div>
               {monthOverMonth ? (
                 <p className={`mt-3 text-sm font-semibold ${monthOverMonth.diff > 0 ? 'text-rose-600' : monthOverMonth.diff < 0 ? 'text-emerald-600' : 'text-slate-500'}`}>
@@ -2607,7 +2652,7 @@ export default function App() {
                 />
               ) : (
                 <div className="space-y-3">
-                  {categoryStats.filter((c) => c.amount > 0).map((cat) => {
+                  {categoryStats.filter((c) => c.amount > 0).map((cat, catIndex) => {
                     const IconComponent = cat.icon;
                     return (
                       <div key={cat.id} className="space-y-1">
@@ -2624,10 +2669,7 @@ export default function App() {
                           </div>
                         </div>
                         <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ${cat.color.split(' ')[0]}`}
-                            style={{ width: `${cat.percentage}%` }}
-                          />
+                          <AnimatedBar percentage={cat.percentage} colorClass={cat.color.split(' ')[0]} index={catIndex} />
                         </div>
                       </div>
                     );
@@ -2646,7 +2688,7 @@ export default function App() {
                 <p className="text-slate-500 text-sm text-center py-6">この月の支出はありません。</p>
               ) : (
                 <div className="space-y-3">
-                  {paymentMethodMonthlyStats.map((pm) => (
+                  {paymentMethodMonthlyStats.map((pm, pmIndex) => (
                     <div key={pm.id} className="space-y-1">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium text-slate-800">{pm.name}</span>
@@ -2656,10 +2698,7 @@ export default function App() {
                         </div>
                       </div>
                       <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-slate-900 transition-all duration-500"
-                          style={{ width: `${pm.percentage}%` }}
-                        />
+                        <AnimatedBar percentage={pm.percentage} colorClass="bg-slate-900" index={pmIndex} />
                       </div>
                     </div>
                   ))}
@@ -3073,7 +3112,7 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">総支出</p>
-                    <div className="mt-2 text-xl font-extrabold text-slate-900">¥{totalMonthlyAmount.toLocaleString()}</div>
+                    <div className="mt-2 text-xl font-extrabold text-slate-900 tabular-nums"><CountUpYen value={totalMonthlyAmount} /></div>
                     {monthOverMonth && (
                       <p className={`mt-1 text-[11px] font-semibold ${monthOverMonth.diff > 0 ? 'text-rose-600' : monthOverMonth.diff < 0 ? 'text-emerald-600' : 'text-slate-500'}`}>
                         {monthOverMonth.diff > 0 ? '▲' : monthOverMonth.diff < 0 ? '▼' : '―'}
@@ -3105,7 +3144,7 @@ export default function App() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                      {categoryStats.filter((c) => c.amount > 0).map((cat) => {
+                      {categoryStats.filter((c) => c.amount > 0).map((cat, catIndex) => {
                         const IconComponent = cat.icon;
                         return (
                           <button
@@ -3127,10 +3166,7 @@ export default function App() {
                               </div>
                             </div>
                             <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all duration-500 ${cat.color.split(' ')[0]}`}
-                                style={{ width: `${cat.percentage}%` }}
-                              />
+                              <AnimatedBar percentage={cat.percentage} colorClass={cat.color.split(' ')[0]} index={catIndex} />
                             </div>
                           </button>
                         );
@@ -3167,7 +3203,7 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">年間支出</p>
-                    <div className="mt-2 text-2xl font-extrabold text-slate-900">¥{yearlyTotal.toLocaleString()}</div>
+                    <div className="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums"><CountUpYen value={yearlyTotal} /></div>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">月平均</p>
@@ -3203,7 +3239,7 @@ export default function App() {
                     <p className="text-sm text-slate-500 text-center py-6">この年の支出はありません。</p>
                   ) : (
                     <div className="space-y-1.5">
-                      {yearlyCategoryStats.filter((c) => c.amount > 0).map((cat) => {
+                      {yearlyCategoryStats.filter((c) => c.amount > 0).map((cat, catIndex) => {
                         const IconComponent = cat.icon;
                         return (
                           <button
@@ -3225,10 +3261,7 @@ export default function App() {
                               </div>
                             </div>
                             <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all duration-500 ${cat.color.split(' ')[0]}`}
-                                style={{ width: `${cat.percentage}%` }}
-                              />
+                              <AnimatedBar percentage={cat.percentage} colorClass={cat.color.split(' ')[0]} index={catIndex} />
                             </div>
                           </button>
                         );

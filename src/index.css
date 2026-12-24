@@ -34,3 +34,32 @@ html, body {
     font-size: 16px !important;
   }
 }
+
+/* グラフの動き（表示時に一度だけ。色やレイアウトは変えない） */
+@keyframes chart-line-draw { to { stroke-dashoffset: 0; } }
+.chart-line-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chart-line-draw 1s ease forwards;
+}
+@keyframes chart-area-fade { to { opacity: 0.14; } }
+.chart-area-fade { opacity: 0; animation: chart-area-fade 0.8s ease 0.3s forwards; }
+@keyframes chart-fade-in { to { opacity: 1; } }
+.chart-dot-pop { opacity: 0; animation: chart-fade-in 0.35s ease 0.9s forwards; }
+@keyframes chart-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.chart-bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: chart-bar-grow 0.8s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+@keyframes chart-donut-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+.chart-donut-in { animation: chart-donut-in 0.7s ease both; }
+.anim-bar { transition: width 0.8s cubic-bezier(0.22, 0.8, 0.3, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-line-draw { stroke-dashoffset: 0; animation: none; }
+  .chart-area-fade { opacity: 0.14; animation: none; }
+  .chart-dot-pop { opacity: 1; animation: none; }
+  .chart-bar-grow, .chart-donut-in { animation: none; }
+  .anim-bar { transition: none; }
+}

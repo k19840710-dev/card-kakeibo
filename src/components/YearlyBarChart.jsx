@@ -80,18 +80,19 @@ export default function YearlyBarChart({ series, highlightKey }) {
             );
           })}
 
-          {series.map((p) => {
+          {series.map((p, i) => {
             const isActive = p.key === highlighted.key;
             const h = (p.value / niceMax) * innerH;
             return (
               <rect
                 key={p.key}
-                x={xCenterAt(series.indexOf(p)) - barW / 2}
+                x={xCenterAt(i) - barW / 2}
                 y={baseline - h}
                 width={barW}
                 height={h}
                 rx={4}
-                className={isActive ? 'fill-slate-900' : 'fill-slate-300'}
+                className={`${isActive ? 'fill-slate-900' : 'fill-slate-300'} chart-bar-grow`}
+                style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
               />
             );
           })}
