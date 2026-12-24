@@ -554,44 +554,78 @@ function AnimatedBar({ percentage, colorClass, index = 0 }) {
   );
 }
 
-// ボトムシートのグラブバー（スマホ幅のみ表示）。下に払うと閉じ、
-// 少しだけ引いて離すと元の位置に戻る。
+// ボトムシートのグラブバー（スマホ幅のみ表示）。グラブバー周辺と
+// タイトル行を下に払うと閉じ、少しだけ引いて離すと元の位置に戻る。
 function SheetGrab({ onClose, inset = false }) {
-  const startYRef = useRef(null);
-  const panelOf = (e) => e.currentTarget.closest('.sheet-panel');
-  const handleTouchStart = (e) => {
-    startYRef.current = e.touches[0].clientY;
-    const panel = panelOf(e);
-    if (panel) panel.style.transition = 'none';
-  };
-  const handleTouchMove = (e) => {
-    if (startYRef.current === null) return;
-    const dy = Math.max(0, e.touches[0].clientY - startYRef.current);
-    const panel = panelOf(e);
-    if (panel) panel.style.transform = `translateY(${dy}px)`;
-  };
-  const handleTouchEnd = (e) => {
-    if (startYRef.current === null) return;
-    const dy = Math.max(0, e.changedTouches[0].clientY - startYRef.current);
-    startYRef.current = null;
-    const panel = panelOf(e);
-    if (dy > 90) {
-      if (panel) { panel.style.transform = ''; panel.style.transition = ''; }
-      onClose();
-    } else if (panel) {
-      panel.style.transition = 'transform 0.25s ease';
-      panel.style.transform = '';
-    }
-  };
+  const zoneRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const zone = zoneRef.current;
+    if (!zone) return undefined;
+    const panel = zone.closest('.sheet-panel');
+    if (!panel) return undefined;
+    // ドラッグ範囲はグラブバー周辺＋その次の要素（タイトル行）
+    const targets = [zone, panel.children[1]].filter(Boolean);
+    let startY = null;
+    let startTime = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    const onStart = (e) => {
+      if (window.innerWidth >= 640) return;
+      if (e.target.closest('button, input, select, textarea, a')) return;
+      startY = e.touches[0].clientY;
+      lastY = startY;
+      startTime = e.timeStamp;
+      lastTime = e.timeStamp;
+      panel.style.transition = 'none';
+    };
+    const onMove = (e) => {
+      if (startY === null) return;
+      const y = e.touches[0].clientY;
+      const dy = Math.max(0, y - startY);
+      if (dy > 0) e.preventDefault();
+      panel.style.transform = `translateY(${dy}px)`;
+      lastY = y;
+      lastTime = e.timeStamp;
+    };
+    const onEnd = (e) => {
+      if (startY === null) return;
+      const dy = Math.max(0, lastY - startY);
+      const velocity = (lastY - startY) / Math.max(1, lastTime - startTime);
+      startY = null;
+      if (dy > 80 || (dy > 36 && velocity > 0.45)) {
+        panel.style.transform = '';
+        panel.style.transition = '';
+        onCloseRef.current();
+      } else {
+        panel.style.transition = 'transform 0.25s ease';
+        panel.style.transform = '';
+      }
+    };
+    targets.forEach((el) => {
+      el.addEventListener('touchstart', onStart, { passive: true });
+      el.addEventListener('touchmove', onMove, { passive: false });
+      el.addEventListener('touchend', onEnd);
+      el.addEventListener('touchcancel', onEnd);
+    });
+    return () => {
+      targets.forEach((el) => {
+        el.removeEventListener('touchstart', onStart);
+        el.removeEventListener('touchmove', onMove);
+        el.removeEventListener('touchend', onEnd);
+        el.removeEventListener('touchcancel', onEnd);
+      });
+    };
+  }, []);
   return (
     <div
+      ref={zoneRef}
       aria-hidden="true"
-      className={`sheet-grab${inset ? ' sheet-grab-inset' : ''}`}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
-    />
+      className={`sheet-grab-zone${inset ? ' sheet-grab-inset' : ''}`}
+    >
+      <div className="sheet-grab-bar" />
+    </div>
   );
 }
 
@@ -3610,7 +3644,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <SheetGrab onClose={handleCloseTransactionModal} />
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-1 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-slate-900" />
                 {editingTxId ? '利用明細の編集' : '利用明細の登録'}
@@ -3757,7 +3791,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <SheetGrab onClose={handleCloseCardModal} />
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-1 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-slate-900" />
                 {editingCardId ? 'カード情報を編集' : '新しいカードを追加'}
@@ -3926,7 +3960,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <SheetGrab onClose={handleCloseRecurringModal} />
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-1 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Repeat className="w-5 h-5 text-slate-900" />
                 {editingRecurringId ? '定期支出を編集' : '定期支出を追加'}
@@ -4071,7 +4105,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white border border-slate-200 sheet-panel rounded-t-3xl rounded-b-none sm:rounded-3xl max-w-md w-full shadow-2xl relative flex max-h-[94dvh] flex-col overflow-hidden">
             <SheetGrab onClose={handleCloseExtraPaymentMethodModal} />
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-3 sm:pt-5">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 pb-3 pt-1 sm:pt-5">
               <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-slate-900" />
                 {editingPaymentMethodId ? '支払い方法を編集' : '支払い方法を追加'}

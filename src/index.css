@@ -65,7 +65,7 @@ html, body {
 }
 
 /* ボトムシート（スマホ幅のみ。640px以上は中央モーダルのまま） */
-.sheet-grab { display: none; }
+.sheet-grab-zone { display: none; }
 @media (max-width: 639px) {
   @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
   .sheet-panel {
@@ -73,18 +73,23 @@ html, body {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .sheet-panel-padded { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
-  .sheet-grab {
-    display: block;
-    width: 40px;
-    height: 5px;
-    border-radius: 999px;
-    background: #cbd5e1; /* slate-300 */
-    margin: 8px auto 0;
+  .sheet-grab-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    margin: 0 auto -6px;
     flex-shrink: 0;
     touch-action: none;
     cursor: grab;
   }
-  .sheet-grab-inset { margin: -10px auto -8px; }
+  .sheet-grab-bar {
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: #cbd5e1; /* slate-300 */
+  }
+  .sheet-grab-inset { margin: -16px auto -18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet-panel { animation: none; }
